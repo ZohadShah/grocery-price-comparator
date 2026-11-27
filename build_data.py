@@ -1,0 +1,272 @@
+"""Reads raw/*.json, groups the same product across stores, writes site/data/products.json"""
+import json, re, glob
+from collections import Counter, defaultdict
+from pathlib import Path
+
+# Categories (any part of the name, lower case) that are not grocery/household items.
+EXCLUDE = ["fashion", "electronic", "computer", "mobile accessories", "kitchenware", "luggage",
+           "magazine", "school", "car interior", "batteries", "loyalty coins", "grilling"]
+FUZZY = 0.75  # how similar two names must be (0-1) when barcodes/exact names don't match
+
+# Unified categories. Each listing is tested level by level (sub-category, section, category, product name);
+# the first level that matches one of these keyword rules decides, rules are tried in this order.
+RULES = [
+ ("Frozen Food", r"frozen|ice cream|french fries|pop bar|\bwalls\b|paratha|nuggets"),
+ ("Baby Care", r"baby|infant|diaper|formula milk"),
+ ("Pet Care", r"\bpet\b"),
+ ("Pharmacy & Wellness", r"pharmacy|medicine|herbal|nutrition|supplement|vitamin|lozenge|husk|optical|sexual|contracept"),
+ ("Health & Beauty", r"health & beauty|hair|skin|facial|face wash|shampoo|soap|toothpaste|tooth|oral|fragrance|deodorant|makeup|cosmetic|body|feminine|grooming|shaving|razor|sanitary|personal|lotion|moisturi|cream & moist"),
+ ("Household & Cleaning", r"laundry|household|cleaning|detergent|bleach|tissue|disposable|air fresh|pest|garbage|toilet|kitchen|insecticide|dishwash|surface|home care"),
+ ("Dry Fruits & Nuts", r"dry fruit|dried fruit|nuts|dates"),
+ ("Tea & Coffee", r"\btea\b|coffee|whitener"),
+ ("Canned & Jarred Food", r"canned|\bjar\b|bottled|olives"),
+ ("Breakfast & Spreads", r"spread|\bjam|marmalade|honey"),
+ ("Meat & Poultry", r"meat|poultry|beef|mutton|fish|seafood|chicken"),
+ ("Vegetables", r"vegetable|vege\b"),
+ ("Fruits", r"\bfruits?\b"),
+ ("Bakery", r"bakery|bread|\bbun|cake|rusk|muffin|croissant|sandwich|savory"),
+ ("Dairy & Eggs", r"dairy|milk|yog|cheese|butter|cream|raita|margarine|\beggs?\b"),
+ ("Beverages", r"beverage|juice|drink|soda|water|squash|cordial|syrup|energy|nectar"),
+ ("Noodles & Pasta", r"noodle|pasta|macaroni|vermicelli|spaghetti"),
+ ("Spices, Sauces & Cooking Needs", r"spice|masala|herb|recipe|pickle|sauce|ketchup|vinegar|dressing|paste|seasoning|mayonnaise|essence|colour|color|baking|cooking mix"),
+ ("Breakfast & Spreads", r"cereal|oats|breakfast|spread|jam|honey|marmalade|flakes|dessert|custard"),
+ ("Snacks & Confectionery", r"snack|chips|biscuit|wafer|chocolate|candy|candies|gum|jell|marshmallow|nimco|popcorn|cracker|confection|sweet|mint|toffee"),
+ ("Staples (Rice, Flour, Oil, Sugar)", r"rice|flour|atta|pulses|grain|sugar|salt|oil|ghee|staples|lentil|daal|sweetener"),
+]
+RULES = [(c, re.compile(p)) for c, p in RULES]
+
+def classify(category, section, sub, name):
+    for text in (sub, section, category, name):
+        t = (text or "").lower()
+        if not t:
+            continue
+        for c, rx in RULES:
+            if rx.search(t):
+                return c
+    return "Other"
+
+
+# Stores' own (house) brands. Their brand word is ignored when matching, so e.g. Imtiaz "Ponam Dal Mash 1000g"
+# can be compared with another store's plain or own-brand "Dal Mash 1Kg".
+HOUSE = {"imtiaz": {"ponam", "imtiaz"}, "chaseup": {"chase", "up", "chaseup"},
+         "spar": {"spar"}, "binhashim": {"bh", "bin", "hashim", "almarwah"}}
+# Spelling variants of the same word
+SYN = {"maash": "mash", "maah": "mash", "masur": "masoor", "musoor": "masoor", "masar": "masoor",
+       "mung": "moong", "mong": "moong", "channa": "chana", "chanay": "chana", "kabli": "kabuli", "lobya": "lobia",
+       "jeera": "zeera", "dhaniya": "dhania", "chili": "chilli", "chilly": "chilli", "peper": "pepper",
+       "ilaichi": "elaichi", "haldi": "turmeric", "aata": "atta", "ata": "atta", "flour": "atta", "chaki": "chakki", "chakky": "chakki", "dal": "daal", "dhal": "daal", "dhall": "daal",
+       "sabit": "whole", "sabut": "whole", "sabat": "whole", "sabot": "whole", "saboot": "whole",
+       "sela": "sella", "selah": "sella", "chhilka": "chilka", "dhulli": "dhuli", "chikla": "chilka", "kali": "black", "safaid": "white", "kabuli": "white", "kala": "black", "lal": "red"}
+
+PULSES = {"daal", "chana", "lobia", "moong", "masoor", "mash", "rajma", "moth", "arhar"}
+
+UNITS = {"kg": ("g", 1000), "g": ("g", 1), "gm": ("g", 1), "gram": ("g", 1), "grams": ("g", 1),
+         "l": ("ml", 1000), "ltr": ("ml", 1000), "litre": ("ml", 1000), "liter": ("ml", 1000),
+         "ml": ("ml", 1), "pcs": ("pc", 1), "pc": ("pc", 1), "pieces": ("pc", 1), "piece": ("pc", 1)}
+SIZE = re.compile(r"(?:(\d+)\s*x\s*)?(\d+(?:\.\d+)?)[\s-]*(kg|gm|grams|gram|g|ltr|litre|liter|ml|l|pcs|pc|pieces|piece)\b", re.I)
+STOP = {"pack", "of", "the", "and", "with", "for", "in", "a", "pcs", "pc", "tetra", "bottle", "pouch", "box", "bag", "packet", "pkt"}
+
+
+PACK = re.compile(r"\b(\d+)\s*(?:pcs|pc|pieces|piece|packs|pack|s)\b|\bx\s*(\d+)\b")
+PLUS = re.compile(r"\s*\+\s*(\d+(?:\.\d+)?)\s*(kg|gm|grams|gram|g|ltr|litre|liter|ml|l)\b", re.I)
+RS = re.compile(r"\brs\.?\s*(\d+)")
+MULTI = {"twin": 2, "double": 2, "triple": 3}
+
+
+def parse(name, house=()):
+    """-> (name words, first word, size key).
+    Size key keeps the pack structure: '120g' (one piece) is NOT the same as '6x20g' (six pieces of 20g)
+    or '50g+50g' (two pieces); extras such as price marks, '(Pak)' and 'family' are added to the key."""
+    n = name.lower().replace("'", "").replace("\u2019", "")
+    key, count, parts, unit = "", 1, [], ""
+    m = SIZE.search(n)
+    if m:
+        unit, f = UNITS[m.group(3).lower()]
+        count = int(m.group(1) or 1)
+        parts = [float(m.group(2)) * f]
+        end = m.end()
+        while True:  # "50g+50g" = two pieces
+            m2 = PLUS.match(n, end)
+            if not m2:
+                break
+            parts.append(float(m2.group(1)) * UNITS[m2.group(2).lower()][1])
+            end = m2.end()
+        n = n[:m.start()] + " " + n[end:]
+        if unit == "pc":  # "6 pcs" is just a count
+            count, parts, unit = count * int(parts[0]), [], ""
+    rsm = RS.search(n)
+    if rsm:
+        n = n[:rsm.start()] + " " + n[rsm.end():]
+    m = PACK.search(n)
+    if m:
+        if count == 1:
+            count = int(m.group(1) or m.group(2))
+        n = n[:m.start()] + " " + n[m.end():]
+    for w, c in MULTI.items():
+        if re.search(rf"\b{w}\b", n) and count == 1:
+            count = c
+    if len(parts) > 1:
+        key = "+".join(f"{round(p)}{unit}" for p in parts)
+    elif parts:
+        key = f"{count}x{round(parts[0])}{unit}" if count > 1 else f"{round(parts[0])}{unit}"
+    elif count > 1:
+        key = f"x{count}"
+    if rsm:
+        key += f"rs{rsm.group(1)}"
+    if re.search(r"\(pak\)", n):  # locally made version, priced differently from the imported one
+        key += "pak"
+    for w in ("family", "jumbo", "mega", "economy"):  # bigger pack variants
+        if re.search(rf"\b{w}\b", n):
+            key += w
+    n = re.sub(r"\bb-?9\b", " ", n)  # chana variety code "B-9"
+    raw_t = re.findall(r"[a-z0-9]+", n)
+    own_brand = any(t in house for t in raw_t)  # the store's own brand (Ponam, Chase Up, Spar, Almarwah, ...)
+    words = [SYN.get(t, t) for t in raw_t
+             if t not in STOP and t not in house and not re.fullmatch(r"\d+mm", t)]
+    if own_brand and "rice" in words:  # own-brand rice: the grade word is not a different product ("Ponam Supreme Sela Rice")
+        words = [w for w in words if w not in ("supreme", "premium", "special")]
+    if set(words) & PULSES:  # grade words that are just the usual quality of a plain daal / pulse
+        words = [w for w in words if w not in ("special", "washed", "dhuli", "supreme", "premium")]
+    if "mash" in words:  # whole mash is black; "Mash Sabit" = "Black Mash Whole"
+        words = [w for w in words if w != "black"]
+    if "whole" in words:  # "Daal Masoor Sabit" = "Masoor Whole": the word daal is not a separate product here
+        words = [w for w in words if w != "daal"]
+    toks = {t[:-1] if len(t) > 3 and t.endswith("s") else t for t in words}
+    first = words[0] if words else ""
+    if "domex" in words:  # Domex products differ only by size and bottle colour, not by the words each store uses
+        green = re.search(r"green|multi\s*-?\s*purpose|surface", n)
+        return {"domex", "green" if green else "blue"}, key, "domex"
+    return toks, key, first
+
+
+def resolve_price(it):
+    """Bin Hashim lists many items with a main price of 0 but sells them 'Per Unit' and 'Per Pack'.
+    We show the pack (carton) price exactly as the store lists it, and keep the per-unit price for a footnote
+    (packinfo = [units per carton, price per unit]). If the pack size equals the weight/volume in the name
+    (e.g. '1X5 LITRE', uom 5) the pack IS the item, so there is nothing to footnote."""
+    u, pk, uom = it.get("unit") or 0, it.get("pack") or 0, it.get("uom") or 0
+    if (it["sale"] or it["price"]) > 0 or not (u or pk):
+        return
+    m = SIZE.search(it["name"].lower())
+    written = float(m.group(2)) * int(m.group(1) or 1) if m else 0
+    pack_is_item = bool(m) and uom > 1 and abs(written - uom) < 1e-6 and \
+        m.group(3).lower() in ("kg", "l", "ltr", "litre", "liter", "pcs", "pc", "pieces", "piece")
+    it["price"] = pk or u
+    if pk and u and uom > 1 and not pack_is_item:
+        it["packinfo"] = [uom, u]
+
+
+def barcodes(raw):
+    return [b for b in re.split(r"[,\s]+", raw or "") if b.isdigit() and 8 <= len(b) <= 14
+            and not b.startswith("1000000")]
+
+
+raw, stores, asof, counts = [], [], {}, {}
+for f in sorted(glob.glob("raw/*.json")):
+    d = json.load(open(f, encoding="utf-8"))
+    stores.append(d["store"])
+    asof[d["store"]] = d["scraped_at"]  # when each store was last scraped
+    for it in d["items"]:
+        if any(x in it["category"].lower() for x in EXCLUDE):
+            continue
+        resolve_price(it)
+        it["store"] = len(stores) - 1
+        counts[d["store"]] = counts.get(d["store"], 0) + 1  # grocery products listed by each store
+        it["ucat"] = classify(it["category"], it["section"], it["sub"], it["name"])
+        it["toks"], it["size"], it["first"] = parse(it["name"], HOUSE.get(d["store"], ()))
+        it["own"] = any(t in HOUSE.get(d["store"], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
+        raw.append(it)
+
+parent = list(range(len(raw)))
+has = [{it["store"]} for it in raw]  # stores present in each group (root)
+def find(i):
+    while parent[i] != i:
+        parent[i] = parent[parent[i]]
+        i = parent[i]
+    return i
+def union(a, b, force=False):
+    ra, rb = find(a), find(b)
+    if ra == rb or (has[ra] & has[rb] and not force):  # never merge two listings from the same store
+        return
+    parent[rb] = ra
+    has[ra] |= has[rb]
+
+# 1) same barcode, 2) same words + same size
+seen = {}
+for i, it in enumerate(raw):
+    keys = [("bc", b) for b in barcodes(it["barcode"])]
+    if it["toks"]:
+        keys.append(("nm", frozenset(it["toks"]), it["size"]))
+    if it["sku"] and str(it["sku"]) != "0":  # same store, same SKU and same price = the same listing twice
+        keys.append(("sku", it["store"], str(it["sku"]), it["sale"] or it["price"]))
+    for k in keys:
+        if k in seen:  # identical pulses listed twice by one store are the same product
+            union(i, seen[k], force=(k[0] == "sku" or (k[0] == "nm" and bool(it["toks"] & PULSES))))
+        else:
+            seen[k] = i
+
+# 3) similar words, same size
+bysize = defaultdict(list)
+for i, it in enumerate(raw):
+    bysize[it["size"]].append(i)
+for size, idx in bysize.items():
+    inv = defaultdict(list)
+    for i in idx:
+        for t in raw[i]["toks"]:
+            inv[t].append(i)
+    for i in idx:
+        a = raw[i]["toks"]
+        if len(a) < 2:
+            continue
+        cand = defaultdict(int)
+        for t in a:
+            if len(inv[t]) <= 400:  # ignore very common words
+                for j in inv[t]:
+                    if j > i and raw[j]["store"] != raw[i]["store"]:
+                        cand[j] += 1
+        for j, c in cand.items():
+            b = raw[j]["toks"]
+            bj = raw[j]
+            fi, fj = raw[i]["first"], bj["first"]
+            if c >= 2 and len(a & b) / len(a | b) >= FUZZY and fi[:5] in " ".join(b) and fj[:5] in " ".join(a):
+                union(i, j)
+
+groups = defaultdict(list)
+for i, it in enumerate(raw):
+    groups[find(i)].append(it)
+
+products = []
+for items in groups.values():
+    best = {}  # one listing per store: the cheapest available one (a price of 0 means "not available")
+    rank = lambda x: ((x["sale"] or x["price"]) <= 0, x["sale"] or x["price"])
+    for it in items:
+        if it["store"] not in best or rank(it) < rank(best[it["store"]]):
+            best[it["store"]] = it
+    rep = max(items, key=lambda x: len(x["name"]))
+    offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo")]
+              for s, o in sorted(best.items())]
+    brand = rep["brand"] if rep["brand"] not in (0, "0") else ""
+    hw = HOUSE.get(stores[rep["store"]], ())
+    shown = re.sub(r"^(?:\s*(?:" + "|".join(sorted(hw, key=len, reverse=True)) + r")\b[\s\-]*)+", "", rep["name"], flags=re.I).strip() if hw else rep["name"]
+    if any(t in PULSES for t in (rep["toks"] or ())):
+        shown = re.sub(r"\b(special|washed|dhuli)\b", "", shown, flags=re.I)
+        shown = re.sub(r"\s{2,}", " ", shown).strip()  # "Daal Mash Special 1Kg" -> "Daal Mash 1Kg"
+    if "rice" in (rep["toks"] or ()) and any(i.get("own") for i in items):  # own-brand rice: hide the grade word
+        shown = re.sub(r"\b(supreme|premium|special)\b", "", shown, flags=re.I)
+        shown = re.sub(r"\s{2,}", " ", shown).strip()
+    if shown.isupper():
+        shown = shown.title()  # ALL-CAPS store names read better in title case
+    if len(shown) < 3 or brand in ("Ponam", "Spar", "Chase Up", "Spar Pulses", "Spar Vegetable"):
+        brand = ""  # a store's own brand is not shown as the product's brand
+    ucat = Counter(i["ucat"] for i in items).most_common(1)[0][0]
+    products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"], ucat, offers])
+
+products.sort(key=lambda p: (-len(p[4]), p[0].lower()))
+out = Path("site/data")
+out.mkdir(parents=True, exist_ok=True)
+stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
+(out / "products.json").write_text(json.dumps(
+    {"updated": stamp, "stores": stores, "asof": asof, "counts": counts, "products": products}, separators=(",", ":")), encoding="utf-8")
+print(f"{len(raw)} grocery listings -> {len(products)} products; "
+      f"{sum(len(p[4]) > 1 for p in products)} sold by 2+ stores "
+      f"({sum(len(p[4]) > 2 for p in products)} by 3+, {sum(len(p[4]) > 3 for p in products)} by all 4)")
