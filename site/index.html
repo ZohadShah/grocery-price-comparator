@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#35358F">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karachi In-store/Online Grocery Shopping Price Comparison</title>
+<style>
+:root{color-scheme:light;--blue:#35358F;--red:#ED1B35;--green:#078451;--orange:#F58216;--white:#FFFFFF;
+  --bg:#F1F1F9;--card:#FFFFFF;--ink:#1c1c3a;--mute:#5b5b86;--line:#d9d9ee;
+  --best:var(--green);--bestbg:#E4F3EC;--orange-tint:#FEF1E3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+#top{background:var(--bg);z-index:5;padding-bottom:6px}
+.banner{background:var(--blue);border-bottom:4px solid var(--orange)}
+.banner>div{max-width:1700px;margin:auto;padding:8px 14px;display:flex;gap:10px;align-items:center;overflow-x:auto}
+.bl{color:var(--white);font-size:12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;margin-right:4px;opacity:.9}
+.st{position:relative;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 16px;background:var(--white);border:0;border-radius:10px;text-decoration:none;color:var(--blue);white-space:nowrap;flex:0 0 auto}
+.st::before{content:"";position:absolute;left:5px;top:7px;bottom:7px;width:4px;border-radius:2px;background:var(--c)}
+.st:hover{background:var(--bg)}
+.lg{position:relative;width:40px;height:40px;border-radius:8px;background:var(--white);border:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--c);overflow:hidden}
+.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--white)}
+.sn{font-weight:700}
+.sn small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.sn small.stale{color:var(--red);font-weight:600}
+header{padding:10px 14px 8px;max-width:1700px;margin:auto}
+h1{font:700 24px/1.2 Georgia,"Times New Roman",serif;margin:0 0 2px;color:var(--blue)}
+.sub{color:var(--mute);margin:0}
+.sum{max-width:1700px;margin:8px auto 0;padding:0 14px}
+.sum>div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:8px;padding:8px 12px;font-size:13px}
+.sum>div:empty{display:none}
+.sum b{font-weight:700}
+b.g{color:var(--green)}b.r{color:var(--red)}
+.bar{max-width:1700px;margin:8px auto;padding:0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search],select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input[type=search]:focus,select:focus{border-color:var(--blue)}
+input[type=search]{flex:1;min-width:200px}
+.chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cl{color:var(--blue);font-weight:700}
+.chip{position:relative;border:2px solid var(--blue);background:var(--white);color:var(--blue);border-radius:999px;padding:5px 12px 5px 24px;font:inherit;font-weight:700;cursor:pointer}
+.chip::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--c)}
+.chip.on{background:var(--blue);color:var(--white)}
+.chip.on::before{box-shadow:0 0 0 2px var(--white)}
+.chip.all{padding-left:12px}
+.chip.all::before{display:none}
+.search{flex:1 1 380px;min-width:240px;display:flex;align-items:stretch;border:2px solid var(--blue);border-radius:10px;background:var(--white);overflow:hidden;box-shadow:0 1px 5px rgba(53,53,143,.28)}
+.search:focus-within{box-shadow:0 0 0 3px var(--orange)}
+.search .ic{background:var(--blue);color:var(--white);width:48px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.search input[type=search]{flex:1;min-width:0;border:0;border-radius:0;background:transparent;padding:12px 12px;font-size:16px;color:var(--ink)}
+.search input[type=search]:focus,.search input[type=search]:focus-visible{outline:none;border:0}
+.search input::placeholder{color:var(--mute)}
+
+select{max-width:100%}
+label{color:var(--blue);font-weight:600;display:flex;gap:6px;align-items:center}
+input[type=checkbox]{accent-color:var(--blue)}
+.wrap{max-width:1700px;margin:8px auto 0;padding:0 14px 20px;display:grid;grid-template-columns:minmax(380px,600px) 1fr;gap:12px;align-items:start}
+#list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.row:hover{border-color:var(--blue)}
+.row.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.pic{border:0;padding:0;background:var(--white);border-radius:6px;width:60px;height:60px;cursor:pointer}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.name{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.name:hover{text-decoration:underline}
+.meta{color:var(--mute);font-size:12px}
+.offers{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.o{border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:100px;color:inherit;text-decoration:none;display:block;background:var(--white)}
+a.o:hover{border-color:var(--blue)}
+.o.best{border:2px solid var(--green);background:var(--bestbg);padding:3px 7px}
+.o b{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.p{font-weight:700;font-size:15px}.best .p{color:var(--green)}
+.na{font-weight:700;color:var(--red)}
+.old{text-decoration:line-through;color:var(--mute);font-weight:400;font-size:12px;margin-left:4px}
+.oos{opacity:.75}
+.sku{font-size:11px;color:var(--mute)}
+.note{background:var(--orange-tint);border-left:4px solid var(--orange);border-radius:4px;color:var(--ink);font-size:12px;margin-top:6px;padding:4px 8px}
+.more{display:block;margin:8px auto;padding:9px 22px;border:0;border-radius:8px;background:var(--blue);color:var(--white);font:inherit;font-weight:600;cursor:pointer}
+.more:hover{filter:brightness(1.15)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.empty{color:var(--mute)}
+#panel{position:sticky;top:calc(var(--hh,0px) + 8px);height:calc(100vh - var(--hh,0px) - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:12px;padding:16px}
+#panel .hint{color:var(--mute);margin:30vh auto 0;text-align:center;max-width:320px}
+.big{background:var(--white);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;height:min(46vh,440px)}
+.big img{max-width:100%;max-height:100%;object-fit:contain}
+#panel h2{font-size:20px;margin:12px 0 2px;color:var(--blue)}
+#panel .offers{gap:10px;margin-top:10px}
+#panel .o{min-width:150px;padding:8px 14px}
+#panel .o.best{padding:7px 13px}
+#panel .p{font-size:19px}
+.tip{color:var(--mute);font-size:12px;margin-top:8px}
+.tip b{color:var(--blue)}
+.psum{font-size:13px;margin-top:8px}
+.x{display:none;position:absolute;top:10px;right:10px;border:0;background:var(--red);color:var(--white);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer}
+@media(max-width:899px){
+  .wrap{display:block}
+  #panel{display:none;position:fixed;inset:0;height:auto;z-index:10;border-radius:0}
+  #panel.on{display:block}
+  .x{display:block}
+  #panel .hint{display:none}
+}
+.o{display:flex;align-items:center;gap:8px;min-width:150px}
+.th{flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--white);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute)}
+.th img{max-width:100%;max-height:100%;object-fit:contain}
+.th.noimg::after{content:"—"}
+.ot{display:flex;flex-direction:column;min-width:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-top:12px}
+.bc{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:inherit;background:var(--white)}
+a.bc:hover{border-color:var(--blue)}
+.bc.best{border:2px solid var(--green);background:var(--bestbg);padding:9px}
+.bc .bs{font-size:12px;font-weight:700;color:var(--mute)}
+.bc .p{font-size:20px}
+.bi{background:var(--white);border:1px solid var(--line);border-radius:8px;height:min(30vh,250px);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute);font-size:12px}
+.bi img{max-width:100%;max-height:100%;object-fit:contain}
+.bi.noimg::after{content:"No picture available"}
+.ln{font-size:12px;color:var(--mute)}
+.go{font-size:12px;color:var(--blue);font-weight:600;margin-top:2px}
+[hidden]{display:none!important}
+.tabs{max-width:1700px;margin:8px auto 0;padding:0 14px;display:flex;gap:6px}
+.tab{border:2px solid var(--blue);border-bottom:0;border-radius:10px 10px 0 0;background:var(--white);color:var(--blue);font:inherit;font-weight:700;padding:9px 18px;cursor:pointer}
+.tab.on{background:var(--blue);color:var(--white)}
+.badge{background:var(--orange);color:var(--ink);border-radius:999px;padding:0 8px;margin-left:6px;font-size:12px}
+#basket{max-width:1700px;margin:0 auto;padding:8px 14px 20px;display:grid;grid-template-columns:minmax(340px,520px) 1fr;gap:12px;align-items:start}
+#pick,#bright{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:12px;padding:12px;min-width:0}
+.bh{font-size:16px;margin:0 0 8px;color:var(--blue);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pk-h{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pk-h .search{flex:1 1 220px}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)}
+.pn{min-width:0}.pn b{color:var(--blue);display:block}
+.dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.dot.no{background:transparent;border:2px solid var(--line)}
+.add{flex:0 0 auto;border:2px solid var(--blue);background:var(--white);color:var(--blue);border-radius:8px;font:inherit;font-weight:700;padding:5px 12px;cursor:pointer}
+.add.on{background:var(--green);border-color:var(--green);color:var(--white)}
+.clear{border:0;background:var(--red);color:var(--white);border-radius:8px;font:inherit;font-weight:600;padding:5px 12px;cursor:pointer}
+.bnote{background:var(--orange-tint);border-left:4px solid var(--orange);border-radius:4px;padding:6px 10px;margin:8px 0;font-size:13px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.sc{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 16px;background:var(--white)}
+.sc::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--c)}
+.sc.best{border:2px solid var(--green);background:var(--bestbg);padding:9px 11px 9px 15px}
+.sc .sn2{font-weight:700;color:var(--blue)}
+.sc .tot{font-size:24px;font-weight:700}.sc.best .tot{color:var(--green)}
+.cov{font-size:13px;font-weight:600}.cov.ok{color:var(--green)}.cov.warn{color:var(--red)}
+.sc details{font-size:12px;margin-top:4px}.sc summary{cursor:pointer;color:var(--blue);font-weight:600}
+.sc ul{margin:4px 0 0;padding-left:18px;max-height:120px;overflow:auto}
+.est{font-size:12px;color:var(--mute);margin-top:6px}
+.tagbest{position:absolute;right:8px;top:8px;background:var(--green);color:var(--white);border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
+table.bt{width:100%;border-collapse:collapse;font-size:13px}
+.bt th{position:sticky;top:-12px;background:var(--card);z-index:1;text-align:right;padding:6px 6px;border-bottom:2px solid var(--blue);color:var(--blue)}
+.bt th:first-child,.bt td:first-child{text-align:left}
+.bt td{padding:6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.bt td.mn{color:var(--green);font-weight:700}.bt td.na{color:var(--red);font-size:12px}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button,.rm{border:1px solid var(--line);background:var(--white);color:var(--blue);border-radius:6px;font:inherit;font-weight:700;width:26px;height:26px;cursor:pointer}
+.rm{color:var(--red)}
+@media(min-width:900px) and (min-height:700px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  #top{position:relative;flex:0 0 auto;box-shadow:0 3px 8px rgba(28,28,58,.18)}
+  .wrap{flex:1 1 auto;min-height:0;width:100%;margin-top:8px;padding-bottom:10px;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  #listcol{overflow-y:auto;min-height:0;padding-right:6px}
+  #panel{position:static;height:auto;min-height:0}
+  #basket{flex:1 1 auto;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  #pick,#bright{overflow:auto;min-height:0}
+}
+@media(max-width:899px){#basket{display:block}#pick,#bright{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<div id="top">
+<header>
+  <h1>Karachi In-store/Online Grocery Shopping Price Comparison</h1>
+  <p class="sub" id="status">Loading prices…</p>
+</header>
+<nav class="banner" aria-label="Stores compared"><div id="banner"></div></nav>
+<div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true">Price comparison</button><button class="tab" id="tab-bsk" role="tab" aria-selected="false">Grocery basket <span class="badge" id="bcount">0</span></button></div>
+<div id="cmpTools">
+<div class="sum"><div id="overall"></div></div>
+<div class="bar">
+  <div class="search"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><input type="search" id="q" placeholder="Search any product or brand, e.g. olpers milk" aria-label="Search products" autocomplete="off"></div>
+  <select id="cat" aria-label="Category"></select>
+  <select id="sort" aria-label="Sort">
+    <option value="stores">Most stores first</option>
+    <option value="gap">Biggest price gap</option>
+    <option value="name">Name A–Z</option>
+    <option value="low">Lowest price</option>
+  </select>
+  <div class="chips" id="chips" role="group" aria-label="Stores to show"></div>
+  <select id="nstores" aria-label="Number of stores">
+    <option value="any">Any number of stores</option>
+    <option value="2+">Compare: 2 or more stores</option>
+    <option value="2">Compare: exactly 2 stores</option>
+    <option value="3">Compare: exactly 3 stores</option>
+    <option value="4">Compare: all 4 stores</option>
+    <option value="1">Sold by 1 store only</option>
+  </select>
+</div>
+<div class="sum"><div id="fsum"></div></div>
+</div>
+</div>
+<div class="wrap">
+  <div id="listcol"><div id="list"></div><button class="more" id="more" hidden>Show more</button></div>
+  <aside id="panel" aria-live="polite"><p class="hint">Click a product to see a large picture and the price in every store.</p></aside>
+</div>
+<section id="basket" hidden>
+  <div id="pick">
+    <h2 class="bh">1. Choose your products</h2>
+    <div class="pk-h">
+      <div class="search"><span class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></span><input type="search" id="bq" placeholder="Search products to add" aria-label="Search products to add" autocomplete="off"></div>
+      <select id="bcat" aria-label="Category"></select>
+    </div>
+    <div class="meta" id="pkleg"></div>
+    <div id="pklist"></div>
+  </div>
+  <div id="bright">
+    <h2 class="bh">2. Total for each store <button class="clear" id="bclear">Clear basket</button></h2>
+    <div id="bsum"></div>
+    <div id="bitems"></div>
+  </div>
+</section>
+<script>
+const STORES={
+  imtiaz:["Imtiaz","https://shop.imtiaz.com.pk",["https://blinkximtiaz-i.s3.ap-southeast-1.amazonaws.com/55126/logo/1656401353.png"],"#F58216"],
+  chaseup:["Chase Up","https://www.chaseupgrocery.com",["https://g-cdn.blinkco.io/ordering-system/55525/favicon/1763650556.jpg","https://g-cdn.blinkco.io/ordering-system/55525/logo/1763650384.png","https://s3.us-east-1.amazonaws.com/em-cdn.eatmubarak.pk/55525/logo/1693202746.jpg"],"#35358F"],
+  binhashim:["Bin Hashim","https://www.binhashimonline.pk",["https://g-cdn.blinkco.io/ordering-system/55248/logo/1730976379.jpg"],"#078451"],
+  spar:["Spar","https://store.spar.pk",["https://g-cdn.blinkco.io/ordering-system/54955/logo/1671028243.jpg"],"#ED1B35"]};
+let DATA,view=[],shown=0,sel=-1,lastFocus=null;const SEL=new Set(Object.keys(STORES));const PAGE=50;
+const $=id=>document.getElementById(id);
+const eff=o=>o[3]||o[2];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs=n=>"Rs "+Math.round(n).toLocaleString("en-PK");
+const sname=o=>(STORES[DATA.stores[o[0]]]||[DATA.stores[o[0]]])[0];
+const surl=o=>{const s=STORES[DATA.stores[o[0]]];return s&&o[7]?s[1]+o[7]:""};
+// offers that can be compared: in stock, priced, and not a carton price (carton prices carry a * and a footnote)
+const live=p=>p[4].filter(o=>o[5]&&eff(o)>0&&!o[8]);
+const lowest=p=>{const l=live(p);return l.length?Math.min(...l.map(eff)):0};
+function gap(p){const l=live(p).map(eff);return l.length>1?Math.max(...l)-Math.min(...l):0}
+const CARTONS=[2,3,4,5,6,8,10,12,14,16,18,20,22,24,26,28,30,32,36,40,44,48];  // usual carton/pack sizes: mostly even numbers
+const fmt=out=>out.map(t=>`<div class="note">${esc(t)}</div>`).join("");
+function notes(p){
+  const out=[],odd=[];
+  p[4].filter(o=>o[8]).forEach(o=>out.push(`* ${sname(o)} lists this item by the carton: ${rs(eff(o))} per carton, which is ${o[8][0]} units × ${rs(o[8][1])} (the store’s own per-unit price).`));
+  const l=live(p);if(l.length<2)return fmt(out);const min=lowest(p);
+  l.forEach(o=>{const r=eff(o)/min;if(r<1.8)return;
+    const n=CARTONS.reduce((a,b)=>Math.abs(r-b)/b<Math.abs(r-a)/a?b:a);   // nearest usual carton size
+    if(Math.abs(r-n)/n<=0.1)out.push(`${sname(o)}’s price is about ${n}× the lowest, so it may be for a carton or pack of ${n}.`);
+    else if(r>3)odd.push(`${sname(o)} (${r.toFixed(1)}×)`)});
+  if(odd.length)out.push(`Large price gap at ${odd.join(", ")}: check pack size or the store listing.`);
+  return fmt(out);
+}
+const IMGERR="this.parentNode.classList.add('noimg');this.remove()";
+function priceHtml(o){return eff(o)>0?`<span class="p">${rs(eff(o))}${o[8]?"*":""}</span>${o[3]?`<span class="old">${rs(o[2])}</span>`:""}`:'<span class="na">Not available</span>'}
+function skuHtml(o){return `<span class="sku">${eff(o)>0&&!o[5]?"Out of stock · ":""}SKU ${esc(o[1]||"–")}</span>`}
+function bestOf(p,o){return o[5]&&eff(o)>0&&!o[8]&&eff(o)===lowest(p)&&live(p).length>1}
+function pill(p,o){   // one store's price in the list, with that store's own product picture
+  const on=o[5]&&eff(o)>0,u=surl(o);
+  const th=o[4]?`<span class="th"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(o[4])}" alt="" onerror="${IMGERR}"></span>`:'<span class="th noimg"></span>';
+  const cls=`o ${bestOf(p,o)?"best":""} ${on?"":"oos"}`,inner=`${th}<span class="ot"><b>${esc(sname(o))}</b>${priceHtml(o)}${skuHtml(o)}</span>`;
+  return u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" title="Open ${esc(sname(o))} category page">${inner}</a>`:`<div class="${cls}">${inner}</div>`;
+}
+function bigcard(p,o){   // one store's large picture, price and its own name for the product
+  const on=o[5]&&eff(o)>0,u=surl(o),tag=u?"a":"div";
+  const pic=o[4]?`<span class="bi"><img referrerpolicy="no-referrer" src="${esc(o[4])}" alt="${esc(sname(o))}: ${esc(o[6]||p[0])}" onerror="${IMGERR}"></span>`:'<span class="bi noimg"></span>';
+  return `<${tag} class="bc ${bestOf(p,o)?"best":""} ${on?"":"oos"}"${u?` href="${esc(u)}" target="_blank" rel="noopener"`:""}>${pic}
+    <span class="bs">${esc(sname(o))}</span>${priceHtml(o)}${skuHtml(o)}<span class="ln">${esc(o[6]||"")}</span>${u?'<span class="go">View on store ↗</span>':""}</${tag}>`;
+}
+function psum(p){
+  const l=live(p);if(l.length<2)return "";const min=lowest(p),max=Math.max(...l.map(eff));
+  const cheap=l.filter(o=>eff(o)===min).map(sname).join(" / "),dear=l.filter(o=>eff(o)===max).map(sname).join(" / ");
+  return max===min?"All stores have the same price.":`<b class="g">${esc(cheap)}</b> is cheapest at ${rs(min)}. <b class="r">${esc(dear)}</b> is the highest, ${Math.round((max/min-1)*100)}% more.`;
+}
+function card(p,i){
+  return `<div class="row ${i===sel?"sel":""}" data-i="${i}"><button class="name" data-i="${i}">${esc(p[0])}</button><div class="meta">${esc(p[1]||"")}${p[1]&&p[3]?" · ":""}${esc(p[3]||"")}</div>
+    <div class="offers">${p[4].map(o=>pill(p,o)).join("")}</div>${notes(p)}</div>`}
+function nextImg(el){let r=JSON.parse(el.dataset.alt||"[]");if(r.length){el.src=r.shift();el.dataset.alt=JSON.stringify(r)}else{el.onerror=null;el.style.visibility="hidden"}}
+function select(i){
+  const p=view[i];if(!p)return;lastFocus=document.activeElement;sel=i;
+  document.querySelectorAll(".row.sel").forEach(r=>r.classList.remove("sel"));
+  const row=document.querySelector(`.row[data-i="${i}"]`);if(row)row.classList.add("sel");
+  $("panel").innerHTML=`<button class="x" aria-label="Close">✕</button>
+    <h2>${esc(p[0])}</h2><div class="meta">${esc(p[1]||"")}${p[1]&&p[3]?" · ":""}${esc(p[3]||"")}${p[2]?" · "+esc(p[2]):""}</div>
+    <div class="psum">${psum(p)}</div>
+    <div class="gal">${p[4].map(o=>bigcard(p,o)).join("")}</div>${notes(p)}
+    <div class="tip">Each picture is the one that store shows for its own product. Click a card to open that store’s page for this product’s category.</div>`;
+  $("panel").scrollTop=0;if(!window.matchMedia("(min-width:900px)").matches)$("panel").classList.add("on");
+}
+function closePanel(){$("panel").classList.remove("on");if(lastFocus)lastFocus.focus()}
+$("panel").addEventListener("click",e=>{if(e.target.closest(".x"))closePanel()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel()});
+$("list").addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-i]");if(r)select(+r.dataset.i)});
+// ---- summaries: who is cheapest, who is dearest (only products sold in 2+ stores, unusual gaps left out)
+function stats(list){
+  const acc={};let n=0;
+  list.forEach(p=>{const l=live(p);if(l.length<2)return;const mn=Math.min(...l.map(eff)),mx=Math.max(...l.map(eff));
+    if(mx/mn>3)return;n++;
+    l.forEach(o=>{const a=acc[o[0]]||(acc[o[0]]={cheap:0,idx:0,cnt:0});a.cnt++;a.idx+=eff(o)/mn;if(eff(o)===mn)a.cheap++})});
+  const rows=Object.entries(acc).filter(([,a])=>a.cnt>=Math.max(5,n*0.1)).map(([i,a])=>({name:sname([+i]),cheap:Math.round(100*a.cheap/a.cnt),above:(a.idx/a.cnt-1)*100}));
+  return {n,rows};
+}
+function sumText(st){
+  if(st.n<5||st.rows.length<2)return "";
+  const c=[...st.rows].sort((a,b)=>b.cheap-a.cheap)[0],d=[...st.rows].sort((a,b)=>b.above-a.above)[0];
+  return `<b class="g">${esc(c.name)}</b> has the lowest price most often (on ${c.cheap}% of the products it sells here). <b class="r">${esc(d.name)}</b> is the most expensive on average, ${d.above.toFixed(0)}% above the lowest price.`;
+}
+function overall(){
+  const st=stats(DATA.products);if(st.n<5)return;
+  const by={};DATA.products.forEach(p=>(by[p[3]]=by[p[3]]||[]).push(p));
+  const cats=Object.entries(by).map(([k,v])=>[k,stats(v)]).filter(([,s])=>s.n>=20&&s.rows.length>1)
+    .sort((a,b)=>b[1].n-a[1].n).slice(0,8).map(([k,s])=>`${esc(k)}: <b class="g">${esc([...s.rows].sort((a,b)=>b.cheap-a.cheap)[0].name)}</b>`);
+  $("overall").innerHTML=`Across the ${st.n.toLocaleString()} products sold in 2+ stores: ${sumText(st)}${cats.length?`<br>Cheapest most often by category: ${cats.join(" · ")}.`:""}`;
+}
+function apply(){
+  const q=$("q").value.toLowerCase().split(/\s+/).filter(Boolean),nm=$("nstores").value,s=$("sort").value,c=$("cat").value;
+  const all=DATA.stores.every(k=>SEL.has(k));
+  const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]]));return o.length?[p[0],p[1],p[2],p[3],o,p[5]]:null}).filter(Boolean);
+  const cnt=p=>p[4].filter(o=>eff(o)>0).length;
+  const okN=nm==="any"?()=>true:nm==="2+"?p=>cnt(p)>=2:p=>cnt(p)===+nm;
+  const rx=q.map(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));  // each word must start a word: "rice" no longer matches "licorice"
+  const base=pool.filter(p=>okN(p)&&rx.every(r=>r.test(p[5])));
+  const counts={};base.forEach(p=>counts[p[3]]=(counts[p[3]]||0)+1);
+  $("cat").innerHTML=`<option value="">All categories (${base.length.toLocaleString()})</option>`+Object.keys(counts).sort().map(k=>`<option value="${esc(k)}" ${k===c?"selected":""}>${esc(k)} (${counts[k].toLocaleString()})</option>`).join("");
+  view=c?base.filter(p=>p[3]===c):base.slice();
+  if(q.length&&s==="stores"){const inT=p=>rx.every(r=>r.test(p[0].toLowerCase())?1:0)?1:0;view.sort((a,b)=>inT(b)-inT(a))}
+  if(s==="gap")view.sort((a,b)=>gap(b)-gap(a));
+  else if(s==="name")view.sort((a,b)=>a[0].localeCompare(b[0]));
+  else if(s==="low")view.sort((a,b)=>(lowest(a)||1e12)-(lowest(b)||1e12));
+  const st=stats(view),label=c?esc(c):(q.length?"your search":"all categories");
+  const only=SEL.size===1?[...SEL].map(k=>STORES[k][0])[0]:"";
+  $("fsum").innerHTML=view.length?(only?`Showing ${view.length.toLocaleString()} products (${label}) from <b>${esc(only)}</b>.`:`Showing ${view.length.toLocaleString()} products (${label}). ${sumText(st)||"Not enough products sold in 2+ stores here for a price summary."}`):"";
+  sel=-1;shown=0;$("list").innerHTML="";$("listcol").scrollTop=0;more();
+  $("panel").classList.remove("on");$("panel").innerHTML='<p class="hint">Click a product to see a large picture and the price in every store.</p>';
+  if(view.length&&window.matchMedia("(min-width:900px)").matches)select(0);  // show the top product in the preview by default
+  if(!view.length)$("list").innerHTML='<p class="empty">No matches. Try a shorter search, another category, other stores, or “Any number of stores”.</p>';
+}
+function more(){
+  $("list").insertAdjacentHTML("beforeend",view.slice(shown,shown+PAGE).map((p,k)=>card(p,shown+k)).join(""));
+  shown+=PAGE;$("more").hidden=shown>=view.length}
+$("banner").innerHTML='<span class="bl">Stores compared</span>'+Object.entries(STORES).map(([k,t])=>
+  `<a class="st" href="${t[1]}" target="_blank" rel="noopener" style="--c:${t[3]}" title="Open ${t[0]}"><span class="lg">${t[0][0]}<img src="${esc(t[2][0])}" data-alt="${esc(JSON.stringify(t[2].slice(1)))}" referrerpolicy="no-referrer" alt="" onerror="nextImg(this)"></span><span class="sn">${t[0]}<small id="up-${k}"></small></span></a>`).join("");
+// ================= Grocery basket: total cost for each store =================
+let BASKET={},KEYMAP={},bView=[],bShown=0;const BPAGE=60;
+const pkey=p=>p[0]+"|"+p[2]+"|"+((p[4][0]||[])[1]||"");
+function saveBasket(){try{localStorage.setItem("basket-v1",JSON.stringify(BASKET))}catch(e){}}
+function loadBasket(){BASKET={};try{const s=JSON.parse(localStorage.getItem("basket-v1")||"{}");Object.keys(s).forEach(k=>{if(KEYMAP[k]&&s[k]>0)BASKET[k]=s[k]})}catch(e){}}
+// price a shopper pays for ONE unit at a store: in stock and priced; stores that list a carton are used at their per-unit price
+function unitPrice(p,si){const o=p[4].find(x=>x[0]===si&&x[5]&&eff(x)>0);return o?{v:o[8]?o[8][1]:eff(o),carton:!!o[8]}:null}
+function initBasket(){
+  KEYMAP={};DATA.products.forEach(p=>KEYMAP[pkey(p)]=p);loadBasket();
+  const cats={};DATA.products.forEach(p=>cats[p[3]]=(cats[p[3]]||0)+1);
+  $("bcat").innerHTML='<option value="">All categories</option>'+Object.keys(cats).sort().map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  $("bcount").textContent=Object.keys(BASKET).length;
+  $("pkleg").innerHTML="A coloured dot means the store sells it (hover for its price): "+DATA.stores.map(sk=>{const t=STORES[sk]||[sk,"","","#35358F"];return `<span class="dot" style="--c:${t[3]}"></span> ${esc(t[0])}`}).join(" · ");
+}
+function pkRow(p){
+  const k=pkey(p),inB=BASKET[k]>0;
+  const dots=DATA.stores.map((sk,i)=>{const u=unitPrice(p,i),t=STORES[sk]||[sk,"","","#35358F"];return `<span class="dot${u?"":" no"}" style="--c:${t[3]}" title="${esc(t[0])}: ${u?rs(u.v):"not available"}"></span>`}).join("");
+  return `<div class="pr"><div class="pn"><b>${esc(p[0])}</b><span class="meta">${esc(p[3]||"")}</span><span class="dots" aria-label="Stores that sell it">${dots}</span></div><button class="add${inB?" on":""}" data-k="${esc(k)}">${inB?"✓ Added":"+ Add"}</button></div>`;
+}
+function pkRender(){
+  const q=$("bq").value.toLowerCase().split(/\s+/).filter(Boolean),c=$("bcat").value;
+  const rx=q.map(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
+  bView=DATA.products.filter(p=>(!c||p[3]===c)&&rx.every(r=>r.test(p[5])));
+  bShown=0;$("pklist").innerHTML="";pkMore();$("pick").scrollTop=0;
+  if(!bView.length)$("pklist").innerHTML='<p class="empty">No products match.</p>';
+}
+function pkMore(){$("pklist").insertAdjacentHTML("beforeend",bView.slice(bShown,bShown+BPAGE).map(pkRow).join(""));bShown+=BPAGE}
+function renderBasket(){
+  const keys=Object.keys(BASKET).filter(k=>KEYMAP[k]);$("bcount").textContent=keys.length;
+  const S=DATA.stores.map((sk,i)=>{const t=STORES[sk]||[sk,"","","#35358F"];return {i,name:t[0],color:t[3],total:0,have:0,missing:[],fill:0}});
+  const nowhere=[];let carton=false;
+  const rows=keys.map(k=>{const p=KEYMAP[k],q=BASKET[k],pr=S.map(s=>unitPrice(p,s.i)),vals=pr.filter(Boolean).map(x=>x.v),mn=vals.length?Math.min(...vals):null;
+    if(mn===null)nowhere.push(p);
+    S.forEach((s,j)=>{if(pr[j]){s.total+=pr[j].v*q;s.have++;if(pr[j].carton)carton=true}else{s.missing.push(p);if(mn!==null)s.fill+=mn*q}});
+    return {k,p,q,pr,mn}});
+  const n=keys.length,units=rows.reduce((a,r)=>a+r.q,0);
+  if(!n){$("bsum").innerHTML='<p class="empty">Add products on the left. You will see what the same basket costs at each store, and which items a store does not have.</p>';$("bitems").innerHTML="";return}
+  const est=S.map(s=>s.total+s.fill),lo=Math.min(...est),hi=Math.max(...est),bi=est.indexOf(lo);
+  const cards=S.map((s,j)=>{const full=s.missing.length-nowhere.length===0,best=j===bi&&S.length>1;
+    return `<div class="sc${best?" best":""}" style="--c:${s.color}">${best?'<span class="tagbest">Lowest overall</span>':""}<div class="sn2">${esc(s.name)}</div>
+      <div class="tot">${rs(s.total)}</div>
+      <div class="cov ${full?"ok":"warn"}">${s.have} of ${n} items available</div>
+      ${s.missing.length?`<details><summary>${s.missing.length} not available</summary><ul>${s.missing.map(p=>`<li>${esc(p[0])}</li>`).join("")}</ul></details>`:""}
+      ${s.fill>0?`<div class="est">Whole basket if its missing items are bought at the cheapest other store: <b>${rs(s.total+s.fill)}</b></div>`:""}</div>`}).join("");
+  const b=S[bi],sav=hi-lo;
+  $("bsum").innerHTML=`<div class="bnote"><b>${n} product${n>1?"s":""}</b>${units!==n?` (${units} units)`:""} in your basket. Lowest total for the whole basket: <b>${esc(b.name)}, ${rs(lo)}</b>${b.missing.length-nowhere.length>0?` (including ${b.missing.length-nowhere.length} item${b.missing.length-nowhere.length>1?"s":""} it does not stock, priced at the cheapest other store)`:" (it stocks every item)"}${sav>0?`. That is ${rs(sav)} less than the most expensive option.`:"."}${nowhere.length?` ${nowhere.length} item${nowhere.length>1?"s are":" is"} not available at any store.`:""}</div><div class="sg">${cards}</div>`;
+  const head=`<tr><th>Item</th><th>Qty</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join("")}<th></th></tr>`;
+  const body=rows.map(r=>`<tr><td>${esc(r.p[0])}</td><td><span class="qty"><button class="qm" data-k="${esc(r.k)}" aria-label="Less">−</button>${r.q}<button class="qp" data-k="${esc(r.k)}" aria-label="More">+</button></span></td>${
+    r.pr.map(x=>x?`<td class="${x.v===r.mn&&S.length>1?"mn":""}" title="${rs(x.v)} each">${rs(x.v*r.q)}${x.carton?"‡":""}</td>`:'<td class="na">Not available</td>').join("")}<td><button class="rm" data-k="${esc(r.k)}" aria-label="Remove">✕</button></td></tr>`).join("");
+  $("bitems").innerHTML=`<table class="bt"><thead>${head}</thead><tbody>${body}</tbody></table>${carton?'<p class="meta">‡ This store sells the item by the carton; its per-unit price is used.</p>':""}<p class="meta">Prices are in-stock prices for the delivery branch. Green = cheapest store for that item.</p>`;
+}
+function bset(k,q){if(q>0)BASKET[k]=q;else delete BASKET[k];saveBasket();const st=$("bright").scrollTop;renderBasket();$("bright").scrollTop=st}
+$("pklist").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const k=b.dataset.k;if(BASKET[k]){bset(k,0);b.textContent="+ Add";b.classList.remove("on")}else{bset(k,1);b.textContent="✓ Added";b.classList.add("on")}});
+$("bitems").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;
+  if(b.classList.contains("qp"))bset(k,(BASKET[k]||0)+1);else if(b.classList.contains("qm"))bset(k,(BASKET[k]||1)-1);else if(b.classList.contains("rm"))bset(k,0);
+  if(!BASKET[k]){const a=$("pklist").querySelector(`.add[data-k="${CSS.escape(k)}"]`);if(a){a.textContent="+ Add";a.classList.remove("on")}}});
+$("bclear").addEventListener("click",()=>{BASKET={};saveBasket();renderBasket();pkRender()});
+let btm;$("bq").addEventListener("input",()=>{clearTimeout(btm);btm=setTimeout(pkRender,200)});$("bcat").onchange=pkRender;
+$("pick").addEventListener("scroll",()=>{const c=$("pick");if(bShown<bView.length&&c.scrollTop+c.clientHeight>=c.scrollHeight-300)pkMore()});
+function showTab(t){const b=t==="bsk";$("tab-cmp").classList.toggle("on",!b);$("tab-bsk").classList.toggle("on",b);
+  $("tab-cmp").setAttribute("aria-selected",!b);$("tab-bsk").setAttribute("aria-selected",b);
+  $("cmpTools").hidden=b;document.querySelector(".wrap").hidden=b;$("basket").hidden=!b;
+  if(b&&DATA){pkRender();renderBasket()}}
+$("tab-cmp").onclick=()=>showTab("cmp");$("tab-bsk").onclick=()=>showTab("bsk");
+new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$("top").offsetHeight+"px")).observe($("top"));
+fetch("data/products.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  DATA=d;d.products.forEach(p=>{p[5]=(p[0]+" "+p[4].map(o=>o[6]||"").join(" ")+" "+(p[1]||"").split(/\s+/)[0]).toLowerCase()});const t=d.updated?new Date(d.updated).toLocaleString("en-GB",{timeZone:"Asia/Karachi",dateStyle:"medium",timeStyle:"short"}):"";
+  $("status").textContent=`${d.products.length.toLocaleString()} products from ${d.stores.length} stores · updated ${t} (Karachi time)`;
+  const dayfmt=iso=>new Date(iso).toLocaleDateString("en-GB",{timeZone:"Asia/Karachi",day:"numeric",month:"short"}),old=[];
+  Object.entries(d.asof||{}).forEach(([k,iso])=>{const e=$("up-"+k);if(!e)return;const stale=Date.now()-new Date(iso)>36*3600*1000;
+    e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" products · ":"")+(stale?"last updated ":"updated ")+dayfmt(iso);if(stale){e.classList.add("stale");old.push((STORES[k]||[k])[0]+" "+dayfmt(iso))}});
+  if(old.length)$("status").textContent+=` · older data: ${old.join(", ")}`;
+  overall();apply();initBasket();
+}).catch(()=>{$("status").textContent="Could not load price data. Try again later."});
+let tm;$("q").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(apply,200)});
+function chips(){
+  $("chips").innerHTML='<span class="cl">Stores:</span><button class="chip all'+(SEL.size===Object.keys(STORES).length?" on":"")+'" data-k="*" aria-pressed="'+(SEL.size===Object.keys(STORES).length)+'">All</button>'+
+    Object.entries(STORES).map(([k,t])=>`<button class="chip${SEL.has(k)?" on":""}" data-k="${k}" aria-pressed="${SEL.has(k)}" style="--c:${t[3]}" title="Show or hide ${t[0]}">${t[0]}</button>`).join("");
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;
+  if(k==="*")Object.keys(STORES).forEach(x=>SEL.add(x));
+  else if(SEL.has(k)){if(SEL.size>1)SEL.delete(k)}else SEL.add(k);
+  chips();apply()});
+chips();
+$("listcol").addEventListener("scroll",()=>{const c=$("listcol");if(shown<view.length&&c.scrollTop+c.clientHeight>=c.scrollHeight-400)more()});
+window.addEventListener("scroll",()=>{if(shown<view.length&&window.innerHeight+window.scrollY>=document.body.scrollHeight-400)more()});
+$("sort").onchange=$("nstores").onchange=$("cat").onchange=apply;$("more").onclick=more;
+</script>
+</body>
+</html>
