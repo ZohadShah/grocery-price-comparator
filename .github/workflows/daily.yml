@@ -4,33 +4,47 @@ on:
   schedule:
     - cron: "0 22 * * *"   # 22:00 UTC = 03:00 Karachi time, every day
   workflow_dispatch:         # lets you run it by hand from the Actions tab
+    inputs:
+      quick_test:
+        description: "Quick test: skip the scrape and publish using the saved data only (about 2 minutes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python scrape.py
-      - run: python build_data.py
+      - name: Scrape prices
+        if: ${{ !inputs.quick_test }}
+        run: python scrape.py
+      - name: Match products and build the page data
+        run: python build_data.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v4
