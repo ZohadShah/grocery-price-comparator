@@ -56,8 +56,14 @@ SYN = {"maash": "mash", "maah": "mash", "masur": "masoor", "musoor": "masoor", "
        "jeera": "zeera", "dhaniya": "dhania", "chili": "chilli", "chilly": "chilli", "peper": "pepper",
        "ilaichi": "elaichi", "haldi": "turmeric", "aata": "atta", "ata": "atta", "flour": "atta", "chaki": "chakki", "chakky": "chakki", "dal": "daal", "dhal": "daal", "dhall": "daal",
        "sabit": "whole", "sabut": "whole", "sabat": "whole", "sabot": "whole", "saboot": "whole",
-       "sela": "sella", "selah": "sella", "chhilka": "chilka", "dhulli": "dhuli", "chikla": "chilka", "kali": "black", "safaid": "white", "kabuli": "white", "kala": "black", "lal": "red"}
+       "sela": "sella", "cookin": "cooking", "selah": "sella", "chhilka": "chilka", "dhulli": "dhuli", "chikla": "chilka", "kali": "black", "safaid": "white", "kabuli": "white", "kala": "black", "lal": "red"}
 
+# Soft drinks: the company name (Pepsi, Coca-Cola) is not part of the product; "Pepsi 7Up" is 7Up.
+SODA = {"7up", "mirinda", "dew", "pepsi", "sprite", "fanta", "coke", "cola", "coca"}
+# Edible oil / ghee: the pack type (bottle, poly bag / pouch, tin) is a different product.
+OIL_ED = {"cooking", "canola", "sunflower", "corn", "soya", "soybean", "olive", "vegetable", "mustard", "palm", "banaspati", "ghee", "blended"}
+NOT_ED = {"hair", "body", "baby", "massage", "essential", "castor", "skin", "face", "engine", "lotion", "cream", "shampoo"}
+PACKW = {"tin", "can", "jerry", "jerrycan", "pouch", "poly", "polybag", "bag", "sachet", "stand", "up", "bottle", "petbottle", "pet", "pillow", "standing"}
 PULSES = {"daal", "chana", "lobia", "moong", "masoor", "mash", "rajma", "moth", "arhar"}
 
 UNITS = {"kg": ("g", 1000), "g": ("g", 1), "gm": ("g", 1), "gram": ("g", 1), "grams": ("g", 1),
@@ -78,6 +84,7 @@ def parse(name, house=()):
     Size key keeps the pack structure: '120g' (one piece) is NOT the same as '6x20g' (six pieces of 20g)
     or '50g+50g' (two pieces); extras such as price marks, '(Pak)' and 'family' are added to the key."""
     n = name.lower().replace("'", "").replace("\u2019", "")
+    n = re.sub(r"\b7\s*-?\s*up\b", "7up", n)
     key, count, parts, unit = "", 1, [], ""
     m = SIZE.search(n)
     if m:
@@ -123,6 +130,27 @@ def parse(name, house=()):
     own_brand = any(t in house for t in raw_t)  # the store's own brand (Ponam, Chase Up, Spar, Almarwah, ...)
     words = [SYN.get(t, t) for t in raw_t
              if t not in STOP and t not in house and not re.fullmatch(r"\d+mm", t)]
+    if {"7up", "mirinda", "dew"} & set(words):  # "Pepsi 7Up" = "7Up", "Pepsi Mirinda" = "Mirinda"
+        words = [w for w in words if w != "pepsi"]
+    if {"sprite", "fanta"} & set(words):
+        words = [w for w in words if w not in ("coca", "cola", "coke")]
+    if SODA & set(words):
+        words = [w for w in words if w not in ("soft", "drink", "pet", "petbottle")]
+    if {"oil", "ghee", "banaspati"} & set(words) and OIL_ED & set(words) and not NOT_ED & set(words):
+        if re.search(r"\b(tin|can|jerry\s?can|jerrycan)\b", n):
+            pk = "tin"
+        elif re.search(r"\b(pouch|poly\s?bag|polybag|bag|sachet|stand\s?up)\b", n):
+            pk = "pouch"
+        elif re.search(r"\b(bottle|petbottle|pet)\b", n):
+            pk = "bottle"
+        elif parts:  # not written on the name: large packs are usually tins, small ones bottles (oil) or pouches (ghee)
+            big = parts[0] * max(count, 1) > 3000
+            pk = "tin" if big else ("pouch" if {"ghee", "banaspati"} & set(words) else "bottle")
+        else:
+            pk = ""
+        if pk:
+            key += "|" + pk
+        words = [w for w in words if w not in PACKW]
     if own_brand and "rice" in words:  # own-brand rice: the grade word is not a different product ("Ponam Supreme Sela Rice")
         words = [w for w in words if w not in ("supreme", "premium", "special")]
     if set(words) & PULSES:  # grade words that are just the usual quality of a plain daal / pulse
@@ -201,7 +229,7 @@ for i, it in enumerate(raw):
         keys.append(("sku", it["store"], str(it["sku"]), it["sale"] or it["price"]))
     for k in keys:
         if k in seen:  # identical pulses listed twice by one store are the same product
-            union(i, seen[k], force=(k[0] == "sku" or (k[0] == "nm" and bool(it["toks"] & PULSES))))
+            union(i, seen[k], force=(k[0] == "sku" or (k[0] == "nm" and (bool(it["toks"] & PULSES) or "|" in it["size"]))))
         else:
             seen[k] = i
 
@@ -254,12 +282,18 @@ for items in groups.values():
     if "rice" in (rep["toks"] or ()) and any(i.get("own") for i in items):  # own-brand rice: hide the grade word
         shown = re.sub(r"\b(supreme|premium|special)\b", "", shown, flags=re.I)
         shown = re.sub(r"\s{2,}", " ", shown).strip()
+    if {"7up", "mirinda", "dew", "sprite", "fanta"} & set(rep["toks"] or ()):  # soft drinks: leave out the company name
+        shown = re.sub(r"\b(pepsi|coca[- ]?cola|coca|cola|coke|soft drink|pet ?bottle)\b", "", shown, flags=re.I)
+        shown = re.sub(r"\s{2,}", " ", shown).strip()
+    pkm = re.search(r"\|(tin|pouch|bottle)$", rep["size"])
+    if pkm and not re.search(r"\b(tin|can|pouch|poly|bag|bottle)\b", shown, re.I):  # edible oil: say which pack type this is
+        shown += " (" + pkm.group(1).title() + ")"
     if shown.isupper():
         shown = shown.title()  # ALL-CAPS store names read better in title case
     if len(shown) < 3 or brand in ("Ponam", "Spar", "Chase Up", "Spar Pulses", "Spar Vegetable"):
         brand = ""  # a store's own brand is not shown as the product's brand
     ucat = Counter(i["ucat"] for i in items).most_common(1)[0][0]
-    products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"], ucat, offers])
+    products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"].split("|")[0], ucat, offers])
 
 products.sort(key=lambda p: (-len(p[4]), p[0].lower()))
 out = Path("site/data")
