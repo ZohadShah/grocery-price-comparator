@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#35358F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grocery Prices">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Karachi In-store/Online Grocery Shopping Price Comparison</title>
 <style>
@@ -144,7 +150,8 @@ a.bc:hover{border-color:var(--blue)}
 .sc ul{margin:4px 0 0;padding-left:18px;max-height:120px;overflow:auto}
 .est{font-size:12px;color:var(--mute);margin-top:6px}
 .tagbest{position:absolute;right:8px;top:8px;background:var(--green);color:var(--white);border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
-table.bt{width:100%;border-collapse:collapse;font-size:13px}
+#bitems{overflow-x:auto}
+table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 .bt th{position:sticky;top:-12px;background:var(--card);z-index:1;text-align:right;padding:6px 6px;border-bottom:2px solid var(--blue);color:var(--blue)}
 .bt th:first-child,.bt td:first-child{text-align:left}
 .bt td{padding:6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
@@ -160,7 +167,9 @@ table.bt{width:100%;border-collapse:collapse;font-size:13px}
   #listcol{overflow-y:auto;min-height:0;padding-right:6px}
   #panel{position:static;height:auto;min-height:0}
   #basket{flex:1 1 auto;min-height:0;width:100%;grid-template-rows:minmax(0,1fr);align-items:stretch}
-  #pick,#bright{overflow:auto;min-height:0}
+  #bright{overflow:auto;min-height:0}
+  #pick{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+  #pklist{flex:1 1 auto;min-height:0;overflow-y:auto}
 }
 @media(max-width:899px){#basket{display:block}#pick,#bright{margin-bottom:10px}}
 </style>
@@ -170,6 +179,7 @@ table.bt{width:100%;border-collapse:collapse;font-size:13px}
 <header>
   <h1>Karachi In-store/Online Grocery Shopping Price Comparison</h1>
   <p class="sub" id="status">Loading prices…</p>
+  <button class="clear" id="install" hidden style="margin-top:6px;background:var(--green)">Install this app on your phone</button>
 </header>
 <nav class="banner" aria-label="Stores compared"><div id="banner"></div></nav>
 <div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true">Price comparison</button><button class="tab" id="tab-bsk" role="tab" aria-selected="false">Grocery basket <span class="badge" id="bcount">0</span></button></div>
@@ -223,7 +233,15 @@ const STORES={
   chaseup:["Chase Up","https://www.chaseupgrocery.com",["https://g-cdn.blinkco.io/ordering-system/55525/favicon/1763650556.jpg","https://g-cdn.blinkco.io/ordering-system/55525/logo/1763650384.png","https://s3.us-east-1.amazonaws.com/em-cdn.eatmubarak.pk/55525/logo/1693202746.jpg"],"#35358F"],
   binhashim:["Bin Hashim","https://www.binhashimonline.pk",["https://g-cdn.blinkco.io/ordering-system/55248/logo/1730976379.jpg"],"#078451"],
   spar:["Spar","https://store.spar.pk",["https://g-cdn.blinkco.io/ordering-system/54955/logo/1671028243.jpg"],"#ED1B35"]};
-let DATA,view=[],shown=0,sel=-1,lastFocus=null;const SEL=new Set(Object.keys(STORES));const PAGE=50;
+let DATA,view=[],shown=0,sel=-1,lastFocus=null;const SEL=new Set(Object.keys(STORES));
+// ---- search: exact words first (so "sela" finds Sela rice, not "Selanz"); typing a part of a word still works when no exact word exists
+const SYNS={sela:"sella",selah:"sella",dal:"daal",dhal:"daal",maash:"mash",maah:"mash",masur:"masoor",musoor:"masoor",mung:"moong",mong:"moong",channa:"chana",aata:"atta",ata:"atta",sabit:"whole",sabut:"whole",chaki:"chakki",jeera:"zeera",haldi:"turmeric"};
+const norm=s=>s.replace(/[a-z0-9]+/g,w=>SYNS[w]||w);
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function searcher(text){const toks=norm(text.toLowerCase()).split(/\s+/).filter(Boolean);
+  return {toks,ex:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)+"([^a-z0-9]|$)")),pre:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)))}}
+function search(list,S_){if(!S_.toks.length)return list;const ex=list.filter(p=>S_.ex.every(r=>r.test(p[5])));return ex.length?ex:list.filter(p=>S_.pre.every(r=>r.test(p[5])))}
+const PAGE=50;
 const $=id=>document.getElementById(id);
 const eff=o=>o[3]||o[2];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -309,17 +327,16 @@ function overall(){
   $("overall").innerHTML=`Across the ${st.n.toLocaleString()} products sold in 2+ stores: ${sumText(st)}${cats.length?`<br>Cheapest most often by category: ${cats.join(" · ")}.`:""}`;
 }
 function apply(){
-  const q=$("q").value.toLowerCase().split(/\s+/).filter(Boolean),nm=$("nstores").value,s=$("sort").value,c=$("cat").value;
+  const S_=searcher($("q").value),q=S_.toks,nm=$("nstores").value,s=$("sort").value,c=$("cat").value;
   const all=DATA.stores.every(k=>SEL.has(k));
   const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]]));return o.length?[p[0],p[1],p[2],p[3],o,p[5]]:null}).filter(Boolean);
   const cnt=p=>p[4].filter(o=>eff(o)>0).length;
   const okN=nm==="any"?()=>true:nm==="2+"?p=>cnt(p)>=2:p=>cnt(p)===+nm;
-  const rx=q.map(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));  // each word must start a word: "rice" no longer matches "licorice"
-  const base=pool.filter(p=>okN(p)&&rx.every(r=>r.test(p[5])));
+  const base=search(pool.filter(okN),S_);
   const counts={};base.forEach(p=>counts[p[3]]=(counts[p[3]]||0)+1);
   $("cat").innerHTML=`<option value="">All categories (${base.length.toLocaleString()})</option>`+Object.keys(counts).sort().map(k=>`<option value="${esc(k)}" ${k===c?"selected":""}>${esc(k)} (${counts[k].toLocaleString()})</option>`).join("");
   view=c?base.filter(p=>p[3]===c):base.slice();
-  if(q.length&&s==="stores"){const inT=p=>rx.every(r=>r.test(p[0].toLowerCase())?1:0)?1:0;view.sort((a,b)=>inT(b)-inT(a))}
+  if(q.length&&s==="stores"){const inT=p=>S_.pre.every(r=>r.test(norm(p[0].toLowerCase())))?1:0;view.sort((a,b)=>inT(b)-inT(a))}
   if(s==="gap")view.sort((a,b)=>gap(b)-gap(a));
   else if(s==="name")view.sort((a,b)=>a[0].localeCompare(b[0]));
   else if(s==="low")view.sort((a,b)=>(lowest(a)||1e12)-(lowest(b)||1e12));
@@ -356,10 +373,9 @@ function pkRow(p){
   return `<div class="pr"><div class="pn"><b>${esc(p[0])}</b><span class="meta">${esc(p[3]||"")}</span><span class="dots" aria-label="Stores that sell it">${dots}</span></div><button class="add${inB?" on":""}" data-k="${esc(k)}">${inB?"✓ Added":"+ Add"}</button></div>`;
 }
 function pkRender(){
-  const q=$("bq").value.toLowerCase().split(/\s+/).filter(Boolean),c=$("bcat").value;
-  const rx=q.map(t=>new RegExp("(^|[^a-z0-9])"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
-  bView=DATA.products.filter(p=>(!c||p[3]===c)&&rx.every(r=>r.test(p[5])));
-  bShown=0;$("pklist").innerHTML="";pkMore();$("pick").scrollTop=0;
+  const c=$("bcat").value;
+  bView=search(DATA.products.filter(p=>!c||p[3]===c),searcher($("bq").value));
+  bShown=0;$("pklist").innerHTML="";pkMore();$("pklist").scrollTop=0;
   if(!bView.length)$("pklist").innerHTML='<p class="empty">No products match.</p>';
 }
 function pkMore(){$("pklist").insertAdjacentHTML("beforeend",bView.slice(bShown,bShown+BPAGE).map(pkRow).join(""));bShown+=BPAGE}
@@ -394,15 +410,20 @@ $("bitems").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   if(!BASKET[k]){const a=$("pklist").querySelector(`.add[data-k="${CSS.escape(k)}"]`);if(a){a.textContent="+ Add";a.classList.remove("on")}}});
 $("bclear").addEventListener("click",()=>{BASKET={};saveBasket();renderBasket();pkRender()});
 let btm;$("bq").addEventListener("input",()=>{clearTimeout(btm);btm=setTimeout(pkRender,200)});$("bcat").onchange=pkRender;
-$("pick").addEventListener("scroll",()=>{const c=$("pick");if(bShown<bView.length&&c.scrollTop+c.clientHeight>=c.scrollHeight-300)pkMore()});
+$("pklist").addEventListener("scroll",()=>{const c=$("pklist");if(bShown<bView.length&&c.scrollTop+c.clientHeight>=c.scrollHeight-300)pkMore()});
 function showTab(t){const b=t==="bsk";$("tab-cmp").classList.toggle("on",!b);$("tab-bsk").classList.toggle("on",b);
   $("tab-cmp").setAttribute("aria-selected",!b);$("tab-bsk").setAttribute("aria-selected",b);
   $("cmpTools").hidden=b;document.querySelector(".wrap").hidden=b;$("basket").hidden=!b;
   if(b&&DATA){pkRender();renderBasket()}}
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("install").hidden=false});
+$("install").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("install").hidden=true};
+window.addEventListener("appinstalled",()=>{$("install").hidden=true});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 $("tab-cmp").onclick=()=>showTab("cmp");$("tab-bsk").onclick=()=>showTab("bsk");
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$("top").offsetHeight+"px")).observe($("top"));
 fetch("data/products.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{
-  DATA=d;d.products.forEach(p=>{p[5]=(p[0]+" "+p[4].map(o=>o[6]||"").join(" ")+" "+(p[1]||"").split(/\s+/)[0]).toLowerCase()});const t=d.updated?new Date(d.updated).toLocaleString("en-GB",{timeZone:"Asia/Karachi",dateStyle:"medium",timeStyle:"short"}):"";
+  DATA=d;d.products.forEach(p=>{p[5]=norm((p[0]+" "+p[4].map(o=>o[6]||"").join(" ")+" "+(p[1]||"").split(/\s+/)[0]).toLowerCase())});const t=d.updated?new Date(d.updated).toLocaleString("en-GB",{timeZone:"Asia/Karachi",dateStyle:"medium",timeStyle:"short"}):"";
   $("status").textContent=`${d.products.length.toLocaleString()} products from ${d.stores.length} stores · updated ${t} (Karachi time)`;
   const dayfmt=iso=>new Date(iso).toLocaleDateString("en-GB",{timeZone:"Asia/Karachi",day:"numeric",month:"short"}),old=[];
   Object.entries(d.asof||{}).forEach(([k,iso])=>{const e=$("up-"+k);if(!e)return;const stale=Date.now()-new Date(iso)>36*3600*1000;
