@@ -73,7 +73,7 @@ input[type=checkbox]{accent-color:var(--blue)}
 .o{border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:100px;color:inherit;text-decoration:none;display:block;background:var(--white)}
 a.o:hover{border-color:var(--blue)}
 .o.best{border:2px solid var(--green);background:var(--bestbg);padding:3px 7px}
-.o b{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.o b{display:block;font-size:12.5px;color:var(--blue);font-weight:800}
 .p{font-weight:700;font-size:15px}.best .p{color:var(--green)}
 .na{font-weight:700;color:var(--red)}
 .old{text-decoration:line-through;color:var(--mute);font-weight:400;font-size:12px;margin-left:4px}
@@ -113,7 +113,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .bc{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:10px;padding:10px;text-decoration:none;color:inherit;background:var(--white)}
 a.bc:hover{border-color:var(--blue)}
 .bc.best{border:2px solid var(--green);background:var(--bestbg);padding:9px}
-.bc .bs{font-size:12px;font-weight:700;color:var(--mute)}
+.bc .bs{font-size:14px;font-weight:800;color:var(--blue)}
 .bc .p{font-size:20px}
 .bi{background:var(--white);border:1px solid var(--line);border-radius:8px;height:min(30vh,250px);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--mute);font-size:12px}
 .bi img{max-width:100%;max-height:100%;object-fit:contain}
@@ -195,14 +195,6 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
     <option value="low">Lowest price</option>
   </select>
   <div class="chips" id="chips" role="group" aria-label="Stores to show"></div>
-  <select id="nstores" aria-label="Number of stores">
-    <option value="any">Any number of stores</option>
-    <option value="2+">Compare: 2 or more stores</option>
-    <option value="2">Compare: exactly 2 stores</option>
-    <option value="3">Compare: exactly 3 stores</option>
-    <option value="4">Compare: all 4 stores</option>
-    <option value="1">Sold by 1 store only</option>
-  </select>
 </div>
 <div class="sum"><div id="fsum"></div></div>
 </div>
@@ -327,11 +319,11 @@ function overall(){
   $("overall").innerHTML=`Across the ${st.n.toLocaleString()} products sold in 2+ stores: ${sumText(st)}${cats.length?`<br>Cheapest most often by category: ${cats.join(" · ")}.`:""}`;
 }
 function apply(){
-  const S_=searcher($("q").value),q=S_.toks,nm=$("nstores").value,s=$("sort").value,c=$("cat").value;
+  const S_=searcher($("q").value),q=S_.toks,s=$("sort").value,c=$("cat").value;
   const all=DATA.stores.every(k=>SEL.has(k));
   const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]]));return o.length?[p[0],p[1],p[2],p[3],o,p[5]]:null}).filter(Boolean);
   const cnt=p=>p[4].filter(o=>eff(o)>0).length;
-  const okN=nm==="any"?()=>true:nm==="2+"?p=>cnt(p)>=2:p=>cnt(p)===+nm;
+  const okN=()=>true;
   const base=search(pool.filter(okN),S_);
   const counts={};base.forEach(p=>counts[p[3]]=(counts[p[3]]||0)+1);
   $("cat").innerHTML=`<option value="">All categories (${base.length.toLocaleString()})</option>`+Object.keys(counts).sort().map(k=>`<option value="${esc(k)}" ${k===c?"selected":""}>${esc(k)} (${counts[k].toLocaleString()})</option>`).join("");
@@ -346,7 +338,7 @@ function apply(){
   sel=-1;shown=0;$("list").innerHTML="";$("listcol").scrollTop=0;more();
   $("panel").classList.remove("on");$("panel").innerHTML='<p class="hint">Click a product to see a large picture and the price in every store.</p>';
   if(view.length&&window.matchMedia("(min-width:900px)").matches)select(0);  // show the top product in the preview by default
-  if(!view.length)$("list").innerHTML='<p class="empty">No matches. Try a shorter search, another category, other stores, or “Any number of stores”.</p>';
+  if(!view.length)$("list").innerHTML='<p class="empty">No matches. Try a shorter search, another category, or other stores.</p>';
 }
 function more(){
   $("list").insertAdjacentHTML("beforeend",view.slice(shown,shown+PAGE).map((p,k)=>card(p,shown+k)).join(""));
@@ -443,7 +435,7 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)
 chips();
 $("listcol").addEventListener("scroll",()=>{const c=$("listcol");if(shown<view.length&&c.scrollTop+c.clientHeight>=c.scrollHeight-400)more()});
 window.addEventListener("scroll",()=>{if(shown<view.length&&window.innerHeight+window.scrollY>=document.body.scrollHeight-400)more()});
-$("sort").onchange=$("nstores").onchange=$("cat").onchange=apply;$("more").onclick=more;
+$("sort").onchange=$("cat").onchange=apply;$("more").onclick=more;
 </script>
 </body>
 </html>
