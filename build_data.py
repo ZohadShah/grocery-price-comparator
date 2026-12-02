@@ -295,16 +295,9 @@ for items in groups.values():
     ucat = Counter(i["ucat"] for i in items).most_common(1)[0][0]
     products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"].split("|")[0], ucat, offers])
 
-# Default order: brands sold in the most stores first, and all sizes of a brand stay together
-# (so "7Up" comes first with every 7Up size, then "Bake Parlor", ...).
-def family(p):
-    m = re.match(r"[a-z0-9]+", p[0].lower())
-    return m.group(0) if m else ""
-best_in_family = {}
-for p in products:
-    f = family(p)
-    best_in_family[f] = max(best_in_family.get(f, 0), len(p[4]))
-products.sort(key=lambda p: (-best_in_family[family(p)], family(p), -len(p[4]), p[0].lower()))
+# Default order: products sold in the most stores first (4, then 3, 2, 1), A-Z inside each group;
+# names that start with a number (7Up) come last inside their group.
+products.sort(key=lambda p: (-len(p[4]), p[0][:1].isdigit(), p[0].lower()))
 out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
