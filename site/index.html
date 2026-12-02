@@ -324,11 +324,12 @@ function apply(){
   const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]]));return o.length?[p[0],p[1],p[2],p[3],o,p[5]]:null}).filter(Boolean);
   const cnt=p=>p[4].filter(o=>eff(o)>0).length;
   const okN=()=>true;
+  const inTi=p=>S_.pre.every(r=>r.test(norm(p[0].toLowerCase())))?1:0;
   const base=search(pool.filter(okN),S_);
   const counts={};base.forEach(p=>counts[p[3]]=(counts[p[3]]||0)+1);
   $("cat").innerHTML=`<option value="">All categories (${base.length.toLocaleString()})</option>`+Object.keys(counts).sort().map(k=>`<option value="${esc(k)}" ${k===c?"selected":""}>${esc(k)} (${counts[k].toLocaleString()})</option>`).join("");
   view=c?base.filter(p=>p[3]===c):base.slice();
-  if(q.length&&s==="stores"){const inT=p=>S_.pre.every(r=>r.test(norm(p[0].toLowerCase())))?1:0;view.sort((a,b)=>inT(b)-inT(a))}
+  if(s==="stores"){view.sort((a,b)=>(q.length?inTi(b)-inTi(a):0)||cnt(b)-cnt(a))}  // most stores first (counted for the stores you chose), search matches in the title first
   if(s==="gap")view.sort((a,b)=>gap(b)-gap(a));
   else if(s==="name")view.sort((a,b)=>a[0].localeCompare(b[0]));
   else if(s==="low")view.sort((a,b)=>(lowest(a)||1e12)-(lowest(b)||1e12));
