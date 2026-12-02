@@ -135,7 +135,7 @@ def parse(name, house=()):
     if {"sprite", "fanta"} & set(words):
         words = [w for w in words if w not in ("coca", "cola", "coke")]
     if SODA & set(words):
-        words = [w for w in words if w not in ("soft", "drink", "pet", "petbottle")]
+        words = [w for w in words if w not in ("soft", "drink", "drinks", "carbonated", "pet", "petbottle", "bp")]
     if {"oil", "ghee", "banaspati"} & set(words) and OIL_ED & set(words) and not NOT_ED & set(words):
         if re.search(r"\b(tin|can|jerry\s?can|jerrycan)\b", n):
             pk = "tin"
@@ -295,7 +295,16 @@ for items in groups.values():
     ucat = Counter(i["ucat"] for i in items).most_common(1)[0][0]
     products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"].split("|")[0], ucat, offers])
 
-products.sort(key=lambda p: (-len(p[4]), p[0].lower()))
+# Default order: brands sold in the most stores first, and all sizes of a brand stay together
+# (so "7Up" comes first with every 7Up size, then "Bake Parlor", ...).
+def family(p):
+    m = re.match(r"[a-z0-9]+", p[0].lower())
+    return m.group(0) if m else ""
+best_in_family = {}
+for p in products:
+    f = family(p)
+    best_in_family[f] = max(best_in_family.get(f, 0), len(p[4]))
+products.sort(key=lambda p: (-best_in_family[family(p)], family(p), -len(p[4]), p[0].lower()))
 out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
