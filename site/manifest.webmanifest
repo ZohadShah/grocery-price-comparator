@@ -1,15 +1,16 @@
 {
-  "name": "Karachi In-store/Online Grocery Shopping Price Comparison",
-  "short_name": "Grocery Prices",
+  "name": "Sasti Shopping",
+  "short_name": "Sasti Shopping",
   "description": "Compare grocery prices across Imtiaz, Chase Up, Bin Hashim and Spar in Karachi, and total up your shopping basket.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F1F1F9",
-  "theme_color": "#35358F",
+  "background_color": "#EAF7F6",
+  "theme_color": "#0B7A75",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

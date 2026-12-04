@@ -1,6 +1,6 @@
 // Keeps the app opening when the phone is offline: it shows the last prices it downloaded.
-const CACHE = "grocery-prices-v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const CACHE = "sasti-shopping-v2";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
     .then(c => Promise.allSettled(SHELL.concat(["data/products.json"]).map(u => c.add(u))))   // the prices too, so the first offline start works

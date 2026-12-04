@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#35358F">
+<meta name="theme-color" content="#0B7A75">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Grocery Prices">
+<meta name="apple-mobile-web-app-title" content="Sasti Shopping">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karachi In-store/Online Grocery Shopping Price Comparison</title>
+<title>Sasti Shopping - Karachi Grocery Price Comparison</title>
 <style>
-:root{color-scheme:light;--blue:#35358F;--red:#ED1B35;--green:#078451;--orange:#F58216;--white:#FFFFFF;
-  --bg:#F1F1F9;--card:#FFFFFF;--ink:#1c1c3a;--mute:#5b5b86;--line:#d9d9ee;
-  --best:var(--green);--bestbg:#E4F3EC;--orange-tint:#FEF1E3}
+:root{color-scheme:light;--blue:#0B7A75;--aqua:#20B2AA;--deep:#0B3B3A;--grad:linear-gradient(135deg,#20B2AA,#0B7A75);--red:#ED1B35;--green:#078451;--orange:#F2A33A;--white:#FFFFFF;
+  --bg:#EAF7F6;--card:#FFFFFF;--ink:#0B3B3A;--mute:#4F7472;--line:#CFE6E4;
+  --best:var(--green);--bestbg:#E4F3EC;--orange-tint:#FDF1DD}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
 #top{background:var(--bg);z-index:5;padding-bottom:6px}
-.banner{background:var(--blue);border-bottom:4px solid var(--orange)}
+.banner{background:var(--grad);border-bottom:4px solid var(--orange)}
 .banner>div{max-width:1700px;margin:auto;padding:8px 14px;display:flex;gap:10px;align-items:center;overflow-x:auto}
 .bl{color:var(--white);font-size:12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;margin-right:4px;opacity:.9}
 .st{position:relative;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 16px;background:var(--white);border:0;border-radius:10px;text-decoration:none;color:var(--blue);white-space:nowrap;flex:0 0 auto}
@@ -30,7 +30,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",sys
 .sn small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
 .sn small.stale{color:var(--red);font-weight:600}
 header{padding:10px 14px 8px;max-width:1700px;margin:auto}
-h1{font:700 24px/1.2 Georgia,"Times New Roman",serif;margin:0 0 2px;color:var(--blue)}
+h1{font:700 24px/1.2 Georgia,"Times New Roman",serif;margin:0 0 2px;color:var(--deep)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:11px;flex:0 0 auto;box-shadow:0 2px 6px rgba(11,59,58,.3)}
 .sub{color:var(--mute);margin:0}
 .sum{max-width:1700px;margin:8px auto 0;padding:0 14px}
 .sum>div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:8px;padding:8px 12px;font-size:13px}
@@ -49,9 +50,9 @@ input[type=search]{flex:1;min-width:200px}
 .chip.on::before{box-shadow:0 0 0 2px var(--white)}
 .chip.all{padding-left:12px}
 .chip.all::before{display:none}
-.search{flex:1 1 380px;min-width:240px;display:flex;align-items:stretch;border:2px solid var(--blue);border-radius:10px;background:var(--white);overflow:hidden;box-shadow:0 1px 5px rgba(53,53,143,.28)}
+.search{flex:1 1 380px;min-width:240px;display:flex;align-items:stretch;border:2px solid var(--blue);border-radius:10px;background:var(--white);overflow:hidden;box-shadow:0 1px 5px rgba(11,122,117,.28)}
 .search:focus-within{box-shadow:0 0 0 3px var(--orange)}
-.search .ic{background:var(--blue);color:var(--white);width:48px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.search .ic{background:var(--grad);color:var(--white);width:48px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .search input[type=search]{flex:1;min-width:0;border:0;border-radius:0;background:transparent;padding:12px 12px;font-size:16px;color:var(--ink)}
 .search input[type=search]:focus,.search input[type=search]:focus-visible{outline:none;border:0}
 .search input::placeholder{color:var(--mute)}
@@ -66,7 +67,7 @@ input[type=checkbox]{accent-color:var(--blue)}
 .row.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .pic{border:0;padding:0;background:var(--white);border-radius:6px;width:60px;height:60px;cursor:pointer}
 .pic img{width:100%;height:100%;object-fit:contain;display:block}
-.name{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.name{background:none;border:0;padding:0;color:var(--deep);font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .name:hover{text-decoration:underline}
 .meta{color:var(--mute);font-size:12px}
 .offers{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -80,7 +81,7 @@ a.o:hover{border-color:var(--blue)}
 .oos{opacity:.75}
 .sku{font-size:11px;color:var(--mute)}
 .note{background:var(--orange-tint);border-left:4px solid var(--orange);border-radius:4px;color:var(--ink);font-size:12px;margin-top:6px;padding:4px 8px}
-.more{display:block;margin:8px auto;padding:9px 22px;border:0;border-radius:8px;background:var(--blue);color:var(--white);font:inherit;font-weight:600;cursor:pointer}
+.more{display:block;margin:8px auto;padding:9px 22px;border:0;border-radius:8px;background:var(--grad);color:var(--white);font:inherit;font-weight:600;cursor:pointer}
 .more:hover{filter:brightness(1.15)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .empty{color:var(--mute)}
@@ -88,7 +89,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #panel .hint{color:var(--mute);margin:30vh auto 0;text-align:center;max-width:320px}
 .big{background:var(--white);border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;height:min(46vh,440px)}
 .big img{max-width:100%;max-height:100%;object-fit:contain}
-#panel h2{font-size:20px;margin:12px 0 2px;color:var(--blue)}
+#panel h2{font-size:20px;margin:12px 0 2px;color:var(--deep)}
 #panel .offers{gap:10px;margin-top:10px}
 #panel .o{min-width:150px;padding:8px 14px}
 #panel .o.best{padding:7px 13px}
@@ -127,11 +128,11 @@ a.bc:hover{border-color:var(--blue)}
 .badge{background:var(--orange);color:var(--ink);border-radius:999px;padding:0 8px;margin-left:6px;font-size:12px}
 #basket{max-width:1700px;margin:0 auto;padding:8px 14px 20px;display:grid;grid-template-columns:minmax(340px,520px) 1fr;gap:12px;align-items:start}
 #pick,#bright{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:12px;padding:12px;min-width:0}
-.bh{font-size:16px;margin:0 0 8px;color:var(--blue);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bh{font-size:16px;margin:0 0 8px;color:var(--deep);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pk-h{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pk-h .search{flex:1 1 220px}
 .pr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)}
-.pn{min-width:0}.pn b{color:var(--blue);display:block}
+.pn{min-width:0}.pn b{color:var(--deep);display:block}
 .dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
 .dot.no{background:transparent;border:2px solid var(--line)}
@@ -162,7 +163,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 @media(min-width:900px) and (min-height:700px){
   html,body{height:100%;overflow:hidden}
   body{display:flex;flex-direction:column}
-  #top{position:relative;flex:0 0 auto;box-shadow:0 3px 8px rgba(28,28,58,.18)}
+  #top{position:relative;flex:0 0 auto;box-shadow:0 3px 8px rgba(11,59,58,.18)}
   .wrap{flex:1 1 auto;min-height:0;width:100%;margin-top:8px;padding-bottom:10px;grid-template-rows:minmax(0,1fr);align-items:stretch}
   #listcol{overflow-y:auto;min-height:0;padding-right:6px}
   #panel{position:static;height:auto;min-height:0}
@@ -174,7 +175,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 @media(max-width:899px){#basket{display:block}#pick,#bright{margin-bottom:10px}}
 /* ===== phone-only parts are hidden on bigger screens ===== */
 .fbtn,.qcats,.ti,.ls,.updchip,.brows,.fab,.done,.closeb,.sh,.chev,h1 .short{display:none}
-#dim{position:fixed;inset:0;background:rgba(28,28,58,.55);z-index:25}
+#dim{position:fixed;inset:0;background:rgba(11,59,58,.55);z-index:25}
 #fsheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-radius:22px 22px 0 0;padding:8px 14px 16px;max-height:88vh;overflow:auto}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
 #fsheet h4{margin:0 0 4px;color:var(--blue);font-size:19px}
@@ -193,7 +194,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 .ck input{width:20px;height:20px;accent-color:var(--blue);flex:none}.ck .d{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
 .fbtns{position:sticky;bottom:0;background:var(--card);padding:8px 0 2px;margin-top:6px}
 .btn{display:block;width:100%;text-align:center;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
-.btn.p1{background:var(--green);color:var(--white)}.btn.p2{background:var(--white);color:var(--blue);border:2px solid var(--blue)}
+.btn.p1{background:var(--grad);color:var(--white)}.btn.p2{background:var(--white);color:var(--blue);border:2px solid var(--blue)}
 .addb{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--green);color:var(--white)}
 .addb.in{background:var(--white);color:var(--green);border:2px solid var(--green)}
 .brows .br{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-bottom:6px}
@@ -203,10 +204,12 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 /* ===== phone version (screens up to 700px wide) ===== */
 @media(max-width:700px){
   body{padding-bottom:74px}
-  header{background:var(--blue);color:var(--white);padding:12px 14px 8px;max-width:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  #top{position:sticky;top:0;z-index:12;padding-bottom:4px;box-shadow:0 3px 8px rgba(11,59,58,.2)}
+  header{background:var(--grad);color:var(--white);padding:10px 14px 8px;max-width:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
   h1{color:var(--white);font:700 18px/1.2 "Segoe UI",system-ui,sans-serif;margin:0}
   h1 .full{display:none}h1 .short{display:inline}
   #status{display:none}
+  .logo{width:32px;height:32px;border-radius:8px;box-shadow:none}.brand{gap:9px}
   .updchip{display:inline-block;font-size:11px;background:rgba(255,255,255,.18);color:var(--white);padding:3px 9px;border-radius:99px}
   .updchip.warn{background:var(--orange);color:var(--ink)}
   #install{margin:0!important}
@@ -228,6 +231,8 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .sum>div{padding:7px 10px;font-size:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
   #overall .sh{display:inline}#overall .lo{display:none}
   #overall.open .sh{display:none}#overall.open .lo{display:inline}
+  #overall:not(.open) .sh{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum:has(#fsum){display:none}
   .chev{display:inline-block;border:0;background:none;color:var(--blue);font-weight:800;font-size:16px;cursor:pointer;flex:0 0 auto}
   #overall.open .chev{transform:rotate(180deg)}
   .desk{display:none}
@@ -238,9 +243,11 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .search input[type=search]{padding:0 10px;font-size:15px}
   .fbtn{display:flex;flex:0 0 48px;height:44px;border-radius:10px;background:var(--white);border:2px solid var(--blue);color:var(--blue);align-items:center;justify-content:center;position:relative;cursor:pointer;padding:0}
   .fbtn em{position:absolute;top:-7px;right:-7px;background:var(--orange);color:var(--ink);font-style:normal;font-size:11px;font-weight:800;border-radius:99px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center}
-  .qcats{display:flex;gap:6px;padding:0 10px;overflow-x:auto;margin-bottom:6px}
-  .qc{flex:0 0 auto;border:2px solid var(--blue);background:var(--white);color:var(--blue);border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-  .qc.on{background:var(--blue);color:var(--white)}
+  .qcats{display:block;position:relative;padding:0 10px;margin-bottom:6px}
+  .qdd{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;border:2px solid var(--blue);background:var(--white);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+  .qdd em{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin-right:6px}
+  .qdd b{font-weight:700}.qdd i{font-style:normal;font-size:20px;transition:transform .15s}.qdd[aria-expanded=true] i{transform:rotate(180deg)}
+  .qpanel{position:absolute;left:10px;right:10px;top:44px;z-index:8;background:var(--white);border:2px solid var(--blue);border-radius:12px;box-shadow:0 8px 22px rgba(11,59,58,.3);max-height:52vh;overflow:auto;padding:4px 8px}
   .wrap{padding:0 10px 10px;margin-top:6px}
   .row{padding:9px}
   .offers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -256,6 +263,9 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .closeb{display:block;width:100%;margin-top:8px;border:2px solid var(--blue);background:var(--white);color:var(--blue);border-radius:12px;padding:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
   .tip{display:none}
   #basket{display:block;padding:8px 10px 80px}
+  body.bsk-empty #bright .bh,body.bsk-empty .fab{display:none}
+  .emptyb{text-align:center;padding:9vh 16px 0}.emptyb h3{margin:6px 0 4px;font-size:20px;color:var(--deep)}.emptyb p{margin:0 auto 16px;max-width:260px;color:var(--mute);font-size:14px}
+  .eadd{border:0;border-radius:99px;background:var(--grad);color:var(--white);font:inherit;font-weight:800;font-size:15px;padding:13px 26px;box-shadow:0 4px 12px rgba(11,59,58,.3);cursor:pointer}
   #pick{display:none}
   body.addmode #pick{display:flex;flex-direction:column;position:fixed;inset:0;z-index:40;border-radius:0;border:0;padding:12px;background:var(--card)}
   body.addmode #pklist{flex:1 1 auto;min-height:0;overflow-y:auto}
@@ -264,7 +274,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .sg{grid-template-columns:1fr 1fr}
   .tagbest{position:static;display:inline-block;margin:0 0 3px}
   #bitems .bt{display:none}#bitems .brows{display:block}
-  .fab{display:flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:76px;z-index:21;background:var(--blue);color:var(--white);border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
+  .fab{display:flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:76px;z-index:21;background:var(--grad);color:var(--white);border:0;border-radius:99px;padding:12px 18px;font:inherit;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.3);cursor:pointer}
   body.addmode .fab{display:none}
 }
 </style>
@@ -272,7 +282,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 <body>
 <div id="top">
 <header>
-  <h1><span class="full">Karachi In-store/Online Grocery Shopping Price Comparison</span><span class="short" id="apptitle">Grocery Prices</span></h1>
+  <div class="brand"><img class="logo" src="icon-192.png" alt="Sasti Shopping logo" width="46" height="46"><h1><span class="full">Karachi In-store/Online Grocery Shopping Price Comparison</span><span class="short" id="apptitle">Sasti Shopping</span></h1></div>
   <span class="updchip" id="updchip"></span>
   <p class="sub" id="status">Loading prices…</p>
   <button class="clear" id="install" hidden style="margin-top:6px;background:var(--green)">Install this app on your phone</button>
@@ -489,6 +499,7 @@ function pkRender(){
   if(!bView.length)$("pklist").innerHTML='<p class="empty">No products match.</p>';
 }
 function pkMore(){$("pklist").insertAdjacentHTML("beforeend",bView.slice(bShown,bShown+BPAGE).map(pkRow).join(""));bShown+=BPAGE}
+const TROLLEY='<div class="emptyb"><svg width="170" height="150" viewBox="0 0 170 150" fill="none" stroke="#0B7A75" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 18H34L54 94H132"/><path d="M42 40H152L136 94H54Z" fill="#EAF7F6"/><path d="M78 46L82 88M106 46L106 88M132 46L128 88" stroke-width="5" opacity=".55"/><circle cx="66" cy="120" r="10" fill="#fff"/><circle cx="122" cy="120" r="10" fill="#fff"/><path d="M118 14l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#F2A33A" stroke="none"/></svg><h3>Your basket is empty</h3><p>Add products to see what the same basket costs at each store.</p><button class="eadd" id="emptyadd">+ Add products</button></div>';
 function renderBasket(){
   const keys=Object.keys(BASKET).filter(k=>KEYMAP[k]);$("bcount").textContent=keys.length;setChip();
   const S=DATA.stores.map((sk,i)=>{const t=STORES[sk]||[sk,"","","#35358F"];return {i,name:t[0],color:t[3],total:0,have:0,missing:[],fill:0}});
@@ -498,7 +509,8 @@ function renderBasket(){
     S.forEach((s,j)=>{if(pr[j]){s.total+=pr[j].v*q;s.have++;if(pr[j].carton)carton=true}else{s.missing.push(p);if(mn!==null)s.fill+=mn*q}});
     return {k,p,q,pr,mn}});
   const n=keys.length,units=rows.reduce((a,r)=>a+r.q,0);
-  if(!n){$("bsum").innerHTML='<p class="empty">Add products '+(PHONE()?"with the Add products button":"on the left")+'. You will see what the same basket costs at each store, and which items a store does not have.</p>';$("bitems").innerHTML="";return}
+  document.body.classList.toggle("bsk-empty",!n);
+  if(!n){$("bsum").innerHTML=PHONE()?TROLLEY:'<p class="empty">Add products on the left. You will see what the same basket costs at each store, and which items a store does not have.</p>';$("bitems").innerHTML="";return}
   const est=S.map(s=>s.total+s.fill),lo=Math.min(...est),hi=Math.max(...est),bi=est.indexOf(lo);
   const cards=S.map((s,j)=>{const full=s.missing.length-nowhere.length===0,best=j===bi&&S.length>1;
     return `<div class="sc${best?" best":""}" style="--c:${s.color}">${best?'<span class="tagbest">Lowest overall</span>':""}<div class="sn2">${esc(s.name)}</div>
@@ -532,18 +544,23 @@ function showTab(t){const b=t==="bsk";$("tab-cmp").classList.toggle("on",!b);$("
   $("tab-cmp").setAttribute("aria-selected",!b);$("tab-bsk").setAttribute("aria-selected",b);
   $("cmpTools").hidden=b;document.querySelector(".wrap").hidden=b;$("basket").hidden=!b;
   document.body.classList.toggle("tab-bsk",b);document.body.classList.remove("addmode");closeSheet();closePanel();
-  $("apptitle").textContent=b?"Grocery basket":"Grocery Prices";
+  $("apptitle").textContent=b?"Grocery basket":"Sasti Shopping";
   if(b&&DATA){pkRender();renderBasket()}setChip()}
 
 // ================= phone version helpers =================
 function updFilterBadge(){const n=(catList().length?1:0)+(Object.keys(STORES).every(k=>SEL.has(k))?0:1)+($("sort").value!=="stores"?1:0);$("fcount").textContent=n;$("fcount").hidden=!n}
 function qcatsRender(){
   if(!DATA)return;
-  if(!QTOP){const c={};DATA.products.forEach(p=>c[p[3]]=(c[p[3]]||0)+1);const pref=["Dairy & Eggs","Staples (Rice, Flour, Oil, Sugar)","Beverages","Snacks & Confectionery","Bakery","Frozen Food","Fruits","Vegetables","Meat & Poultry","Household & Cleaning"].filter(k=>c[k]);
-    QTOP=pref.slice(0,8)}
-  $("qcats").innerHTML='<button class="qc'+(CATS.size?"":" on")+'" data-cat="">All</button>'+QTOP.map(k=>`<button class="qc${CATS.size===1&&CATS.has(k)?" on":""}" data-cat="${esc(k)}">${esc(k.replace(/\s*\(.*\)/,""))}</button>`).join("");
+  const cats=[...$("cat").options].filter(o=>o.value).map(o=>({v:o.value,t:o.textContent}));
+  const old=$("qcats").querySelector(".qpanel"),open=!!old&&!old.hidden,sc=old?old.scrollTop:0;
+  const sum=CATS.size===0?"All categories":CATS.size===1?[...CATS][0].replace(/\s*\(.*\)/,""):CATS.size+" categories";
+  $("qcats").innerHTML=`<button class="qdd" id="qddb" aria-expanded="${open}"><span><em>Category</em><b>${esc(sum)}</b></span><i>\u2304</i></button><div class="qpanel"${open?"":" hidden"}><label class="ck"><input type="checkbox" data-qcat="" ${CATS.size?"":"checked"}><span>All categories</span></label>${cats.map(c=>`<label class="ck"><input type="checkbox" data-qcat="${esc(c.v)}" ${CATS.has(c.v)?"checked":""}><span>${esc(c.t)}</span></label>`).join("")}</div>`;
+  $("qcats").querySelector(".qpanel").scrollTop=sc;
 }
-$("qcats").addEventListener("click",e=>{const b=e.target.closest(".qc");if(!b)return;CATS.clear();if(b.dataset.cat)CATS.add(b.dataset.cat);apply()});
+function qClose(){const p=$("qcats").querySelector(".qpanel");if(p&&!p.hidden){p.hidden=true;$("qddb").setAttribute("aria-expanded","false")}}
+$("qcats").addEventListener("click",e=>{const b=e.target.closest(".qdd");if(!b)return;const p=$("qcats").querySelector(".qpanel");p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden))});
+$("qcats").addEventListener("change",e=>{const v=e.target.dataset.qcat;if(v===undefined)return;if(!v)CATS.clear();else if(CATS.has(v))CATS.delete(v);else CATS.add(v);apply()});
+document.addEventListener("click",e=>{if(!e.target.closest("#qcats"))qClose()});
 function fsheetRender(){
   const cats=[...$("cat").options].map(o=>({v:o.value,t:o.textContent.replace(/\s*\([\d,]+\)$/,"")}));
   const sorts=[["stores","Most stores first"],["gap","Price gap"],["low","Lowest price"],["name","A–Z"]];
@@ -568,6 +585,7 @@ $("fsheet").addEventListener("change",e=>{const i=e.target;if(i.dataset.cat!==un
   if(i.dataset.k){const sc=[...$("fsheet").querySelectorAll(".ddl")][1].scrollTop;setStore(i.dataset.k);fsheetRender();return}});
 $("dim").addEventListener("click",()=>{closeSheet();if($("panel").classList.contains("on"))closePanel();$("dim").hidden=true});
 $("overall").addEventListener("click",()=>{if(PHONE())$("overall").classList.toggle("open")});
+$("bsum").addEventListener("click",e=>{if(e.target.closest("#emptyadd"))$("fab").click()});
 $("fab").onclick=()=>{document.body.classList.add("addmode");pkRender()};
 $("pdone").onclick=()=>{document.body.classList.remove("addmode");renderBasket()};
 let deferredInstall=null;
