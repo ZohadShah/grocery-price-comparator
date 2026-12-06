@@ -49,7 +49,7 @@ def classify(category, section, sub, name):
 # Stores' own (house) brands. Their brand word is ignored when matching, so e.g. Imtiaz "Ponam Dal Mash 1000g"
 # can be compared with another store's plain or own-brand "Dal Mash 1Kg".
 HOUSE = {"imtiaz": {"ponam", "imtiaz"}, "chaseup": {"chase", "up", "chaseup"},
-         "spar": {"spar"}, "binhashim": {"bh", "bin", "hashim", "almarwah"}}
+         "spar": {"spar"}, "binhashim": {"bh", "bin", "hashim", "almarwah"}, "kifayah": {"kifayah", "safwa"}}
 # Spelling variants of the same word
 SYN = {"maash": "mash", "maah": "mash", "masur": "masoor", "musoor": "masoor", "masar": "masoor",
        "mung": "moong", "mong": "moong", "channa": "chana", "chanay": "chana", "kabli": "kabuli", "lobya": "lobia",
@@ -189,9 +189,21 @@ def barcodes(raw):
             and not b.startswith("1000000")]
 
 
-raw, stores, asof, counts = [], [], {}, {}
-for f in sorted(glob.glob("raw/*.json")):
+raw, stores, asof, counts, manual = [], [], {}, {}, {}
+import datetime, os, zipfile
+if os.path.exists("manual/kifayah_images.zip"):  # flyer pictures travel as one zip so they upload in one step
+    Path("site/kifayah").mkdir(parents=True, exist_ok=True)
+    zipfile.ZipFile("manual/kifayah_images.zip").extractall("site/kifayah")
+today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).strftime("%Y-%m-%d")  # Karachi date
+# Online stores come from the daily scrape (raw/); flyer stores are typed in once (manual/) and expire on their own date.
+for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda x: os.path.basename(x)):
     d = json.load(open(f, encoding="utf-8"))
+    if f.startswith("manual"):
+        if d.get("valid_until") and today > d["valid_until"]:
+            print(f"{d['store']}: flyer offers ended {d['valid_until']}, left out")
+            continue
+        manual[d["store"]] = {"until": d.get("valid_until"), "as_of": d["as_of"]}
+        d["scraped_at"] = d["as_of"]
     stores.append(d["store"])
     asof[d["store"]] = d["scraped_at"]  # when each store was last scraped
     for it in d["items"]:
@@ -259,6 +271,20 @@ for size, idx in bysize.items():
             if c >= 2 and len(a & b) / len(a | b) >= FUZZY and fi[:5] in " ".join(b) and fj[:5] in " ".join(a):
                 union(i, j)
 
+# 4) matches the owner confirmed by hand (manual/links/links.json): [{"kifayah": "<flyer name>", "with": [["<store key>", "<listing name>"], ...]}]
+if os.path.exists("manual/links/links.json"):
+    nz = lambda x: re.sub(r"\s+", " ", x.lower()).strip()
+    for L in json.load(open("manual/links/links.json", encoding="utf-8")):
+        a = [i for i, it in enumerate(raw) if stores[it["store"]] == "kifayah" and nz(it["name"]) == nz(L["kifayah"])]
+        for sk, nm in L["with"]:
+            b = [i for i, it in enumerate(raw) if stores[it["store"]] == sk and nz(it["name"]) == nz(nm)]
+            if not a or not b:
+                print("link not found:", L["kifayah"], "<->", sk, nm)
+                continue
+            for i in a:
+                for j in b:
+                    union(i, j)
+
 groups = defaultdict(list)
 for i, it in enumerate(raw):
     groups[find(i)].append(it)
@@ -270,7 +296,7 @@ for items in groups.values():
     for it in items:
         if it["store"] not in best or rank(it) < rank(best[it["store"]]):
             best[it["store"]] = it
-    rep = max(items, key=lambda x: len(x["name"]))
+    rep = max(items, key=lambda x: (stores[x["store"]] not in manual, len(x["name"])))  # flyer names only if no online store lists it
     offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo")]
               for s, o in sorted(best.items())]
     brand = rep["brand"] if rep["brand"] not in (0, "0") else ""
@@ -286,7 +312,7 @@ for items in groups.values():
         shown = re.sub(r"\b(pepsi|coca[- ]?cola|coca|cola|coke|soft drink|pet ?bottle)\b", "", shown, flags=re.I)
         shown = re.sub(r"\s{2,}", " ", shown).strip()
     pkm = re.search(r"\|(tin|pouch|bottle)$", rep["size"])
-    if pkm and not re.search(r"\b(tin|can|pouch|poly|bag|bottle)\b", shown, re.I):  # edible oil: say which pack type this is
+    if pkm and not re.search(r"\b(tin|can|pouch|poly|bag|bottle|carton)\b", shown, re.I):  # edible oil: say which pack type this is
         shown += " (" + pkm.group(1).title() + ")"
     if shown.isupper():
         shown = shown.title()  # ALL-CAPS store names read better in title case
@@ -302,7 +328,7 @@ out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
 (out / "products.json").write_text(json.dumps(
-    {"updated": stamp, "stores": stores, "asof": asof, "counts": counts, "products": products}, separators=(",", ":")), encoding="utf-8")
+    {"updated": stamp, "stores": stores, "asof": asof, "counts": counts, "manual": manual, "products": products}, separators=(",", ":")), encoding="utf-8")
 print(f"{len(raw)} grocery listings -> {len(products)} products; "
       f"{sum(len(p[4]) > 1 for p in products)} sold by 2+ stores "
       f"({sum(len(p[4]) > 2 for p in products)} by 3+, {sum(len(p[4]) > 3 for p in products)} by all 4)")
