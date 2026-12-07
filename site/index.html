@@ -18,6 +18,17 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
 #top{background:var(--bg);z-index:5;padding-bottom:6px}
+
+.brn{max-width:1700px;margin:0 auto;padding:6px 14px;position:relative}
+.brb{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;background:var(--white);border:2px solid var(--blue);border-radius:12px;padding:8px 12px;font:inherit;color:var(--blue);cursor:pointer;text-align:left}
+.brb span{flex:1;min-width:0}.brb em{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.75}.brb b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brb i{font-style:normal;font-size:18px}
+.brp{margin-top:6px;max-width:520px;background:var(--white);border:2px solid var(--blue);border-radius:12px;padding:10px;display:grid;gap:8px}
+.brp label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--blue)}
+.brp select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111;width:100%}
+.brp small{font-size:11.5px;color:#555;line-height:1.35}
+.brp .brx{justify-self:end;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:7px 16px;font:inherit;font-weight:700}
+body.tab-bsk .brn{display:none}
+@media(max-width:700px){.brn{padding:6px 10px}.brb{max-width:none}.brp{max-width:none}}
 .banner{background:var(--grad);border-bottom:4px solid var(--orange)}
 .banner>div{max-width:1700px;margin:auto;padding:8px 14px;display:flex;gap:10px;align-items:center;overflow-x:auto}
 .bl{color:var(--white);font-size:12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.05em;margin-right:4px;opacity:.9}
@@ -288,6 +299,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   <button class="clear" id="install" hidden style="margin-top:6px;background:var(--green)">Install this app on your phone</button>
 </header>
 <nav class="banner" aria-label="Stores compared"><div id="banner"></div></nav>
+<div class="brn" id="brn"></div>
 <div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lf">Price comparison</span><span class="ls">Compare</span></button><button class="tab" id="tab-bsk" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l2.4 11h9.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="lf">Grocery basket</span><span class="ls">Basket</span> <span class="badge" id="bcount">0</span></button></div>
 <div id="cmpTools">
 <div class="sum"><div id="overall"></div></div>
@@ -364,7 +376,10 @@ const fmt=out=>out.map(t=>`<div class="note">${esc(t)}</div>`).join("");
 function notes(p){
   const out=[],odd=[];
   p[4].filter(o=>o[8]).forEach(o=>out.push(`* ${sname(o)} lists this item by the carton: ${rs(eff(o))} per carton, which is ${o[8][0]} units × ${rs(o[8][1])} (the store’s own per-unit price).`));
-  p[4].filter(o=>(DATA.manual||{})[DATA.stores[o[0]]]).forEach(o=>{const m=DATA.manual[DATA.stores[o[0]]];out.push(`${sname(o)}’s price is a flyer offer price, valid until ${new Date(m.until+"T12:00:00+05:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}.`)});
+  p[4].filter(o=>(DATA.manual||{})[DATA.stores[o[0]]]).forEach(o=>{const sk=DATA.stores[o[0]],g=o[9]||"",m=(DATA.kgroups&&DATA.kgroups[g])||DATA.manual[sk],pg=BRPG[sk];
+    const d=new Date(m.until+"T12:00:00+05:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    let where="";if(pg&&g&&pg[g]){const n=brNames(sk,g);where=n.length===1?` for its ${n[0]}, Karachi branch only`:` for its ${n.slice(0,-1).join(", ")} and ${n[n.length-1]} branches`}
+    out.push(`${sname(o)}\u2019s price is a flyer offer price${where}, valid until ${d}.`)});
   const l=live(p);if(l.length<2)return fmt(out);const min=lowest(p);
   l.forEach(o=>{const r=eff(o)/min;if(r<1.8)return;
     const n=CARTONS.reduce((a,b)=>Math.abs(r-b)/b<Math.abs(r-a)/a?b:a);   // nearest usual carton size
@@ -440,8 +455,9 @@ function sumText(st){
 function sumShort(st){if(st.n<5||st.rows.length<2)return "";const c=[...st.rows].sort((a,b)=>b.cheap-a.cheap)[0],d=[...st.rows].sort((a,b)=>b.above-a.above)[0];
   return `<b class="g">${esc(c.name)}</b> cheapest most often (${c.cheap}%) · <b class="r">${esc(d.name)}</b> dearest, +${d.above.toFixed(0)}%`}
 function overall(){
-  const st=stats(DATA.products);if(st.n<5)return;
-  const by={};DATA.products.forEach(p=>(by[p[3]]=by[p[3]]||[]).push(p));
+  const BP=Object.keys(BRPG).length?DATA.products.map(p=>[p[0],p[1],p[2],p[3],p[4].filter(x=>offOK(p,x)),p[5],p[6]]):DATA.products;
+  const st=stats(BP);if(st.n<5)return;
+  const by={};BP.forEach(p=>(by[p[3]]=by[p[3]]||[]).push(p));
   const cats=Object.entries(by).map(([k,v])=>[k,stats(v)]).filter(([,s])=>s.n>=20&&s.rows.length>1)
     .sort((a,b)=>b[1].n-a[1].n).slice(0,8).map(([k,s])=>`${esc(k)}: <b class="g">${esc([...s.rows].sort((a,b)=>b.cheap-a.cheap)[0].name)}</b>`);
   const sh=sumShort(st);
@@ -449,8 +465,8 @@ function overall(){
 }
 function apply(){
   const S_=searcher($("q").value),q=S_.toks,s=$("sort").value,cl=catList(),c=cl.length===1?cl[0]:"";
-  const all=DATA.stores.every(k=>SEL.has(k));
-  const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]]));return o.length?[p[0],p[1],p[2],p[3],o,p[5],p[6]]:null}).filter(Boolean);
+  const all=DATA.stores.every(k=>SEL.has(k))&&!Object.keys(BRPG).length;
+  const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]])&&offOK(p,x));return o.length?[p[0],p[1],p[2],p[3],o,p[5],p[6]]:null}).filter(Boolean);
   const cnt=p=>p[4].filter(o=>eff(o)>0).length;
   const okN=()=>true;
   const inTi=p=>S_.pre.every(r=>r.test(norm(p[0].toLowerCase())))?1:0;
@@ -476,13 +492,36 @@ function more(){
 function bannerRender(){$("banner").innerHTML='<span class="bl">Stores compared</span>'+Object.entries(STORES).map(([k,t])=>
   `<a class="st" href="${t[1]}" target="_blank" rel="noopener" style="--c:${t[3]}" title="Open ${t[0]}"><span class="lg">${t[0][0]}<img src="${esc(t[2][0])}" data-alt="${esc(JSON.stringify(t[2].slice(1)))}" referrerpolicy="no-referrer" alt="" onerror="nextImg(this)"></span><span class="sn">${t[0]}<small id="up-${k}"></small></span></a>`).join("")}
 bannerRender();
+// ================= Branches (per-store dropdown, saved on this device) =================
+let BR=[],BRSEL={},BRPG={};
+const brLabel=b=>b.name+", "+b.city;
+function brSave(){try{localStorage.setItem("branch-v1",JSON.stringify(BRSEL))}catch(e){}}
+function brLoad(){try{BRSEL=JSON.parse(localStorage.getItem("branch-v1")||"{}")||{}}catch(e){BRSEL={}}Object.keys(BRSEL).forEach(k=>{if(!BR.some(b=>b.id===BRSEL[k]))delete BRSEL[k]})}
+// Some stores have price lists that differ by branch (offer o[9] = list "A"/"B"). With a branch chosen, only that branch's list is used;
+// with none chosen, list A is shown (list B only for products that have no A price).
+function offOK(p,o){const g=o[9];if(!g)return true;const sk=DATA.stores[o[0]],pg=BRPG[sk];if(!pg)return true;const c=BRSEL[sk];
+  if(c)return !!(pg[g]&&pg[g].includes(c));
+  return g==="A"||!p[4].some(x=>x[0]===o[0]&&x[9]==="A")}
+function brNames(sk,g){return BR.filter(b=>b.store===sk&&((BRPG[sk]||{})[g]||[]).includes(b.id)).map(b=>b.name)}
+function brSummary(){const n=Object.keys(BRSEL).length;if(!n)return"Choose your nearest branch";return Object.keys(STORES).filter(k=>BRSEL[k]).map(k=>{const b=BR.find(x=>x.id===BRSEL[k]);return STORES[k][0]+": "+b.name}).join(" · ")}
+function brRender(){
+  const el=$("brn");if(!el||!BR.length)return;const open=BROPEN;
+  let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Your branches</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
+  if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=BR.filter(b=>b.store===k);if(!L.length)return"";
+    return `<label>${esc(STORES[k][0])}<select data-brs="${k}"><option value="">All branches</option>${L.map(b=>`<option value="${b.id}"${BRSEL[k]===b.id?" selected":""}>${esc(brLabel(b))}</option>`).join("")}</select></label>`}).join("")+
+    '<small>Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah has two flyer price lists: one for Jinnah Avenue and one for its 10 other branches.</small><button class="brx" id="brdone">Done</button></div>'}
+  el.innerHTML=h}
+let BROPEN=false;
+$("brn").addEventListener("click",e=>{if(e.target.closest("#brbtn")||e.target.closest("#brdone")){BROPEN=!BROPEN;brRender()}});
+$("brn").addEventListener("change",e=>{const k=e.target.dataset.brs;if(!k)return;if(e.target.value)BRSEL[k]=e.target.value;else delete BRSEL[k];brSave();apply();brRender()});
+fetch("branches.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{BR=j.branches||[];BRPG=j.price_groups||{};brLoad();brRender();if(DATA)apply()}).catch(()=>{});
 // ================= Grocery basket: total cost for each store =================
 let BASKET={},KEYMAP={},bView=[],bShown=0;const BPAGE=60;
 const pkey=p=>p[6];
 function saveBasket(){try{localStorage.setItem("basket-v1",JSON.stringify(BASKET))}catch(e){}}
 function loadBasket(){BASKET={};try{const s=JSON.parse(localStorage.getItem("basket-v1")||"{}");Object.keys(s).forEach(k=>{if(KEYMAP[k]&&s[k]>0)BASKET[k]=s[k]})}catch(e){}}
 // price a shopper pays for ONE unit at a store: in stock and priced; stores that list a carton are used at their per-unit price
-function unitPrice(p,si){const o=p[4].find(x=>x[0]===si&&x[5]&&eff(x)>0);return o?{v:o[8]?o[8][1]:eff(o),carton:!!o[8]}:null}
+function unitPrice(p,si){const o=p[4].find(x=>x[0]===si&&x[5]&&eff(x)>0&&offOK(p,x));return o?{v:o[8]?o[8][1]:eff(o),carton:!!o[8]}:null}
 function initBasket(){
   KEYMAP={};DATA.products.forEach(p=>KEYMAP[pkey(p)]=p);loadBasket();
   const cats={};DATA.products.forEach(p=>cats[p[3]]=(cats[p[3]]||0)+1);
