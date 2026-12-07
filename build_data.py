@@ -189,11 +189,11 @@ def barcodes(raw):
             and not b.startswith("1000000")]
 
 
-raw, stores, asof, counts, manual = [], [], {}, {}, {}
+raw, stores, asof, counts, manual, kgroups = [], [], {}, {}, {}, {}
 import datetime, os, zipfile
-if os.path.exists("manual/kifayah_images.zip"):  # flyer pictures travel as one zip so they upload in one step
+for zf in sorted(glob.glob("manual/kifayah*_images*.zip")):  # flyer pictures travel as zips so they upload in one step
     Path("site/kifayah").mkdir(parents=True, exist_ok=True)
-    zipfile.ZipFile("manual/kifayah_images.zip").extractall("site/kifayah")
+    zipfile.ZipFile(zf).extractall("site/kifayah")
 today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).strftime("%Y-%m-%d")  # Karachi date
 # Online stores come from the daily scrape (raw/); flyer stores are typed in once (manual/) and expire on their own date.
 for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda x: os.path.basename(x)):
@@ -202,18 +202,24 @@ for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda
         if d.get("valid_until") and today > d["valid_until"]:
             print(f"{d['store']}: flyer offers ended {d['valid_until']}, left out")
             continue
-        manual[d["store"]] = {"until": d.get("valid_until"), "as_of": d["as_of"]}
+        grp = d.get("group", "A")  # a store can have several flyer price sets (A = first flyer; B = second flyer for other branches)
+        kgroups[grp] = {"until": d.get("valid_until"), "as_of": d["as_of"]}
+        if grp == "A" or d["store"] not in manual:
+            manual[d["store"]] = {"until": d.get("valid_until"), "as_of": d["as_of"]}
         d["scraped_at"] = d["as_of"]
-    stores.append(d["store"])
-    asof[d["store"]] = d["scraped_at"]  # when each store was last scraped
+    if d["store"] not in stores:  # a second flyer of the same store shares its store number
+        stores.append(d["store"])
+    asof.setdefault(d["store"], d["scraped_at"])  # when each store was last scraped
     for it in d["items"]:
         if any(x in it["category"].lower() for x in EXCLUDE):
             continue
         resolve_price(it)
-        it["store"] = len(stores) - 1
-        counts[d["store"]] = counts.get(d["store"], 0) + 1  # grocery products listed by each store
+        it["store"] = stores.index(d["store"])
+        it["grp"] = d.get("group", "A") if f.startswith("manual") else ""
+        if it["grp"] != "B":
+            counts[d["store"]] = counts.get(d["store"], 0) + 1  # grocery products listed by each store
         it["ucat"] = classify(it["category"], it["section"], it["sub"], it["name"])
-        it["toks"], it["size"], it["first"] = parse(it["name"], HOUSE.get(d["store"], ()))
+        it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"], ()))  # match_as: the first flyer's name for the same product
         it["own"] = any(t in HOUSE.get(d["store"], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
         raw.append(it)
 
@@ -285,20 +291,33 @@ if os.path.exists("manual/links/links.json"):
                 for j in b:
                     union(i, j)
 
+# 5) flyer B item = the same product as the flyer A item of that store when the names are the same (or match_as names it)
+nz2 = lambda x: re.sub(r"\s+", " ", x.lower()).strip()
+byname = {}
+for i, it in enumerate(raw):
+    if it.get("grp") == "A":
+        byname.setdefault((it["store"], nz2(it["name"])), i)
+for j, it in enumerate(raw):
+    if it.get("grp") == "B":
+        i = byname.get((it["store"], nz2(it.get("match_as") or it["name"])))
+        if i is not None:
+            union(i, j, force=True)
+
 groups = defaultdict(list)
 for i, it in enumerate(raw):
     groups[find(i)].append(it)
 
 products = []
 for items in groups.values():
-    best = {}  # one listing per store: the cheapest available one (a price of 0 means "not available")
+    best = {}  # one listing per store (and flyer price list): the cheapest available one (a price of 0 means "not available")
     rank = lambda x: ((x["sale"] or x["price"]) <= 0, x["sale"] or x["price"])
     for it in items:
-        if it["store"] not in best or rank(it) < rank(best[it["store"]]):
-            best[it["store"]] = it
+        bk = (it["store"], it["grp"])
+        if bk not in best or rank(it) < rank(best[bk]):
+            best[bk] = it
     rep = max(items, key=lambda x: (stores[x["store"]] not in manual, len(x["name"])))  # flyer names only if no online store lists it
-    offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo")]
-              for s, o in sorted(best.items())]
+    offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo"), o["grp"]]
+              for (s, _g), o in sorted(best.items(), key=lambda kv: (kv[0][0], kv[0][1]))]
     brand = rep["brand"] if rep["brand"] not in (0, "0") else ""
     hw = HOUSE.get(stores[rep["store"]], ())
     shown = re.sub(r"^(?:\s*(?:" + "|".join(sorted(hw, key=len, reverse=True)) + r")\b[\s\-]*)+", "", rep["name"], flags=re.I).strip() if hw else rep["name"]
@@ -323,12 +342,44 @@ for items in groups.values():
 
 # Default order: products sold in the most stores first (4, then 3, 2, 1), A-Z inside each group;
 # names that start with a number (7Up) come last inside their group.
-products.sort(key=lambda p: (-len(p[4]), p[0][:1].isdigit(), p[0].lower()))
+# A store with two flyer price sets (groups A and B) appears once in the store list; its offers keep the group in o[9].
+uniq = []
+for k in stores:
+    if k not in uniq:
+        uniq.append(k)
+for p in products:
+    for o in p[4]:
+        o[0] = uniq.index(stores[o[0]])
+stores = uniq
+products.sort(key=lambda p: (-len({o[0] for o in p[4]}), p[0][:1].isdigit(), p[0].lower()))
 out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
 (out / "products.json").write_text(json.dumps(
-    {"updated": stamp, "stores": stores, "asof": asof, "counts": counts, "manual": manual, "products": products}, separators=(",", ":")), encoding="utf-8")
+    {"updated": stamp, "stores": stores, "asof": asof, "counts": counts, "manual": manual, "kgroups": kgroups, "products": products}, separators=(",", ":")), encoding="utf-8")
 print(f"{len(raw)} grocery listings -> {len(products)} products; "
-      f"{sum(len(p[4]) > 1 for p in products)} sold by 2+ stores "
+      f"{sum(len({o[0] for o in p[4]}) > 1 for p in products)} sold by 2+ stores "
       f"({sum(len(p[4]) > 2 for p in products)} by 3+, {sum(len(p[4]) > 3 for p in products)} by all 4)")
+
+# Table files for Excel / Power BI (rewritten on every run):
+#   products_wide.csv = one row per product, one price column per store
+#   store_prices.csv  = one row per store price (includes the store SKU)
+import csv
+names = {"imtiaz": "Imtiaz", "chaseup": "Chase Up", "binhashim": "Bin Hashim", "spar": "Spar", "kifayah": "Kifayah"}
+sn = [names.get(k, k) for k in stores]
+price = lambda o: o[3] if o[3] else o[2]
+with open(out / "products_wide.csv", "w", newline="", encoding="utf-8-sig") as f:
+    w = csv.writer(f)
+    w.writerow(["Product", "Brand", "Size", "Category", "Stores listing it"] + sn + ["Lowest price", "Cheapest store", "Highest price", "Gap %"])
+    for p in products:
+        by = {o[0]: o for o in reversed(p[4])}  # first flyer (A) wins the single Kifayah column
+        live = [(price(o), o[0]) for o in p[4] if price(o) > 0 and o[5]] or [(price(o), o[0]) for o in p[4] if price(o) > 0]
+        lo, hi = (min(live), max(live)) if live else ((0, 0), (0, 0))
+        w.writerow([p[0], p[1], p[2], p[3], len(p[4])] + [price(by[i]) if i in by else "" for i in range(len(stores))]
+                   + [lo[0] or "", sn[lo[1]] if live else "", hi[0] or "", round((hi[0] / lo[0] - 1) * 100, 1) if live and lo[0] and len(live) > 1 else ""])
+with open(out / "store_prices.csv", "w", newline="", encoding="utf-8-sig") as f:
+    w = csv.writer(f)
+    w.writerow(["Product", "Category", "Store", "Store's product name", "SKU", "Regular price", "Sale price", "Price used", "In stock", "Store path", "Price group"])
+    for p in products:
+        for o in p[4]:
+            w.writerow([p[0], p[3], sn[o[0]], o[6], o[1], o[2], o[3] or "", price(o), "Yes" if o[5] else "No", o[7], o[9]])
