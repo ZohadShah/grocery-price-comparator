@@ -232,8 +232,9 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .bl{display:none}
   .st{flex:0 0 auto;padding:5px 9px 5px 12px;font-size:11px;gap:5px;line-height:1.15}
   .st::before{left:3px;top:6px;bottom:6px;width:3px}
-  .lg{width:34px;height:34px;font-size:12px;border-radius:5px;flex:0 0 auto}.lg.wide{width:92px;height:24px}
-  .sn small{display:none}
+  .lg{width:58px;height:58px;font-size:20px;border-radius:8px;flex:0 0 auto}.lg.wide{width:150px;height:46px}.mqg{gap:8px}
+  .st{flex-direction:column;align-items:center;gap:3px;padding:6px 10px 5px;text-align:center}.st::before{display:none}
+  .sn small{display:block;font-size:11px;font-weight:700;color:var(--blue);line-height:1.1}.sn small .u{display:none}
   body.tab-bsk .banner{display:none}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0;gap:0;background:var(--white);border-top:1px solid var(--line);height:62px}
   .tab{flex:1;border:0;border-radius:0;background:var(--white);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;padding:6px;position:relative}
@@ -385,7 +386,7 @@ const STORES={
   chaseup:["Chase Up","https://www.chaseupgrocery.com",["https://g-cdn.blinkco.io/ordering-system/55525/favicon/1763650556.jpg","https://g-cdn.blinkco.io/ordering-system/55525/logo/1763650384.png","https://s3.us-east-1.amazonaws.com/em-cdn.eatmubarak.pk/55525/logo/1693202746.jpg"],"#35358F"],
   binhashim:["Bin Hashim","https://www.binhashimonline.pk",["https://g-cdn.blinkco.io/ordering-system/55248/logo/1730976379.jpg"],"#078451"],
   spar:["Spar","https://store.spar.pk",["https://g-cdn.blinkco.io/ordering-system/54955/logo/1671028243.jpg"],"#ED1B35"],
-  kifayah:["Kifayah","https://www.facebook.com/kifayahsupermarket/",["kifayah_logo.png"],"#7A3E9D"]};
+  kifayah:["Kifayah","https://www.facebook.com/kifayahsupermarket/",["kifayah_logo_v2.png"],"#7A3E9D"]};
 let DATA,view=[],shown=0,sel=-1,lastFocus=null;const SEL=new Set(Object.keys(STORES));
 const PHONE=()=>window.matchMedia("(max-width:700px)").matches;
 let CATSEL="",QTOP=null;const CATS=new Set(),OPEN={cat:false,store:false,sort:false};
@@ -418,9 +419,6 @@ const fmt=out=>out.map(t=>`<div class="note">${esc(t)}</div>`).join("");
 function notes(p){
   const out=[],odd=[];
   p[4].filter(o=>o[8]).forEach(o=>out.push(`* ${sname(o)} lists this item by the carton: ${rs(eff(o))} per carton, which is ${o[8][0]} units × ${rs(o[8][1])} (the store’s own per-unit price).`));
-  p[4].filter(o=>(DATA.manual||{})[DATA.stores[o[0]]]).forEach(o=>{const sk=DATA.stores[o[0]],g=o[9]||"",m=(DATA.kgroups&&DATA.kgroups[g])||DATA.manual[sk],pg=BRPG[sk];
-    let where="";if(pg&&g&&pg[g]){const n=brNames(sk,g);where=n.length===1?` for its ${n[0]}, Karachi branch only`:` for its ${n.slice(0,-1).join(", ")} and ${n[n.length-1]} branches`}
-    out.push(`${sname(o)}\u2019s price is an offer price${where}.`)});
   const l=live(p);if(l.length<2)return fmt(out);const min=lowest(p);
   const sparDaal=/\b(daal|dal|chana|moong|masoor|mash|maash|lobia|rajma|arhar)\b/.test(p[5]||p[0].toLowerCase());
   l.forEach(o=>{if(sparDaal&&DATA.stores[o[0]]==="spar")return;  // Spar's daal prices are simply higher: not a carton or pack of 2/3
@@ -748,12 +746,11 @@ fetch("data/products.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).t
   const dayfmt=iso=>new Date(iso).toLocaleDateString("en-GB",{timeZone:"Asia/Karachi",day:"numeric",month:"short"}),old=[];
   const MAN=d.manual||{};
   Object.entries(d.asof||{}).forEach(([k,iso])=>{const es=[...document.querySelectorAll('.up[data-k="'+k+'"]')];if(!es.length)return;
-    if(MAN[k]){es.forEach(e=>e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" offers":"Offer prices"));return}
+    if(MAN[k]){es.forEach(e=>e.innerHTML=((d.counts||{})[k]?'<span class="n">'+(d.counts[k]).toLocaleString()+" products</span>":""));return}
     const stale=Date.now()-new Date(iso)>36*3600*1000;
-    es.forEach(e=>{e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" products · ":"")+(stale?"last updated ":"updated ")+dayfmt(iso);if(stale)e.classList.add("stale")});if(stale)old.push((STORES[k]||[k])[0]+" "+dayfmt(iso))});
+    es.forEach(e=>{e.innerHTML=((d.counts||{})[k]?'<span class="n">'+(d.counts[k]).toLocaleString()+" products</span>":"")+'<span class="u">'+((d.counts||{})[k]?" · ":"")+(stale?"last updated ":"updated ")+dayfmt(iso)+"</span>";if(stale)e.classList.add("stale")});if(stale)old.push((STORES[k]||[k])[0]+" "+dayfmt(iso))});
   const last=Object.entries(d.asof||{}).filter(([k])=>!MAN[k]).map(x=>x[1]).sort().pop();CHIP={t:last?"Updated "+dayfmt(last)+(old.length?" · older data":""):"",old:old.length>0};setChip();
   if(old.length)$("status").textContent+=` · older data: ${old.join(", ")}`;
-  Object.keys(MAN).forEach(k=>{$("status").textContent+=` · ${(STORES[k]||[k])[0]}: offer prices`});
   if(PHONE())$("q").placeholder="Search any product or brand";
   overall();apply();initBasket();
 }).catch(()=>{$("status").textContent="Could not load price data. Try again later."});
