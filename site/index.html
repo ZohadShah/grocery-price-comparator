@@ -228,11 +228,11 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .updchip.warn{background:var(--orange);color:var(--ink)}
   #install{margin:0!important}
   .banner{border-bottom:3px solid var(--orange)}
-  .banner>div{padding:0 10px 10px;gap:7px;overflow:visible}
+  .banner>div{padding:0 0 10px;gap:7px;overflow:hidden}.mqg{gap:7px;padding-right:7px}
   .bl{display:none}
-  .st{flex:1 1 0;min-width:0;padding:4px 4px 4px 11px;font-size:11px;gap:5px;line-height:1.15;white-space:normal}
+  .st{flex:0 0 auto;padding:5px 9px 5px 12px;font-size:11px;gap:5px;line-height:1.15}
   .st::before{left:3px;top:6px;bottom:6px;width:3px}
-  .lg{width:22px;height:22px;font-size:12px;border-radius:5px;flex:0 0 auto}
+  .lg{width:34px;height:34px;font-size:12px;border-radius:5px;flex:0 0 auto}.lg.wide{width:92px;height:24px}
   .sn small{display:none}
   body.tab-bsk .banner{display:none}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0;gap:0;background:var(--white);border-top:1px solid var(--line);height:62px}
@@ -257,7 +257,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .search input[type=search]{padding:0 10px;font-size:15px}
   .fbtn{display:flex;flex:0 0 48px;height:44px;border-radius:10px;background:var(--white);border:2px solid var(--blue);color:var(--blue);align-items:center;justify-content:center;position:relative;cursor:pointer;padding:0}
   .fbtn em{position:absolute;top:-7px;right:-7px;background:var(--orange);color:var(--ink);font-style:normal;font-size:11px;font-weight:800;border-radius:99px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center}
-  .qcats{display:block;position:relative;padding:0 10px;margin:6px 0}
+  /* the category choice lives in the Filters sheet on phones: no separate row under the summary */
   .qdd{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;border:2px solid var(--blue);background:var(--white);border-radius:10px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
   .qdd em{font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin-right:6px}
   .qdd b{font-weight:700}.qdd i{font-style:normal;font-size:20px;transition:transform .15s}.qdd[aria-expanded=true] i{transform:rotate(180deg)}
@@ -317,6 +317,13 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 .acc .or{text-align:center;color:var(--mute);font-size:12px;margin:10px 0 0}
 .acc .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acc .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px}.acc .chk input{width:auto;margin-top:2px}
+.banner>div{overflow:hidden}
+.mq{width:100%}.mqt{display:flex;width:max-content;animation:mq 40s linear infinite}
+.mqg{display:flex;gap:10px;padding-right:10px;align-items:center}
+@keyframes mq{to{transform:translateX(-33.3333%)}}
+.mq:hover .mqt,.mq:focus-within .mqt,.mq:active .mqt{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.mqt{animation:none}.banner>div{overflow-x:auto}.mqg[aria-hidden]{display:none}}
+.lg.wide{width:128px;height:30px;border-radius:6px}.lg.wide img{padding:2px 4px}
 </style>
 </head>
 <body>
@@ -415,7 +422,9 @@ function notes(p){
     let where="";if(pg&&g&&pg[g]){const n=brNames(sk,g);where=n.length===1?` for its ${n[0]}, Karachi branch only`:` for its ${n.slice(0,-1).join(", ")} and ${n[n.length-1]} branches`}
     out.push(`${sname(o)}\u2019s price is an offer price${where}.`)});
   const l=live(p);if(l.length<2)return fmt(out);const min=lowest(p);
-  l.forEach(o=>{const r=eff(o)/min;if(r<1.8)return;
+  const sparDaal=/\b(daal|dal|chana|moong|masoor|mash|maash|lobia|rajma|arhar)\b/.test(p[5]||p[0].toLowerCase());
+  l.forEach(o=>{if(sparDaal&&DATA.stores[o[0]]==="spar")return;  // Spar's daal prices are simply higher: not a carton or pack of 2/3
+    const r=eff(o)/min;if(r<1.8)return;
     const n=CARTONS.reduce((a,b)=>Math.abs(r-b)/b<Math.abs(r-a)/a?b:a);   // nearest usual carton size
     if(Math.abs(r-n)/n<=0.1)out.push(`${sname(o)}’s price is about ${n}× the lowest, so it may be for a carton or pack of ${n}.`);
     else if(r>3)odd.push(`${sname(o)} (${r.toFixed(1)}×)`)});
@@ -523,8 +532,10 @@ function apply(){
 function more(){
   $("list").insertAdjacentHTML("beforeend",view.slice(shown,shown+PAGE).map((p,k)=>card(p,shown+k)).join(""));
   shown+=PAGE;$("more").hidden=shown>=view.length}
-function bannerRender(){$("banner").innerHTML='<span class="bl">Stores compared</span>'+Object.entries(STORES).map(([k,t])=>
-  `<a class="st" href="${t[1]}" target="_blank" rel="noopener" style="--c:${t[3]}" title="Open ${t[0]}"><span class="lg">${t[0][0]}<img src="${esc(t[2][0])}" data-alt="${esc(JSON.stringify(t[2].slice(1)))}" referrerpolicy="no-referrer" alt="" onerror="nextImg(this)"></span><span class="sn">${t[0]}<small id="up-${k}"></small></span></a>`).join("")}
+function bannerRender(){const tiles=Object.entries(STORES).map(([k,t])=>
+  `<a class="st" href="${t[1]}" target="_blank" rel="noopener" style="--c:${t[3]}" title="${esc(t[0])}" aria-label="${esc(t[0])}"><span class="lg${k==="kifayah"?" wide":""}">${t[0][0]}<img src="${esc(t[2][0])}" data-alt="${esc(JSON.stringify(t[2].slice(1)))}" referrerpolicy="no-referrer" alt="${esc(t[0])}" onerror="nextImg(this)"></span><span class="sn"><small class="up" data-k="${k}"></small></span></a>`).join("");
+  // three identical groups side by side: the track slides left by one group's width and loops without a jump
+  $("banner").innerHTML=`<div class="mq"><div class="mqt"><div class="mqg">${tiles}</div><div class="mqg" aria-hidden="true">${tiles}</div><div class="mqg" aria-hidden="true">${tiles}</div></div></div>`}
 bannerRender();
 // ================= Branches (per-store dropdown, saved on this device) =================
 let BR=[],BRSEL={},BRPG={};
@@ -545,10 +556,10 @@ function cbOpts(k,q){q=(q||"").trim().toLowerCase();const L=brList(k).filter(b=>
   return L.length?L.map(b=>`<div class="cbo${BRSEL[k]===b.id?" sel":""}" data-id="${b.id}">${esc(brLabel(b))}</div>`).join(""):'<div class="cbn">No branch found</div>'}
 function brRender(){
   const el=$("brn");if(!el||!BR.length)return;const open=BROPEN;
-  let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Your branches</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
+  let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Selected Branches</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
   if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=brList(k);if(!L.length)return"";const c=L.find(b=>b.id===BRSEL[k])||L[0];
     return `<label>${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")+
-    '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah has two flyer price lists: one for Jinnah Avenue and one for its 10 other branches.</small><button class="brx" id="brdone">Done</button></div>'}
+    '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah prices depend on the branch you select.</small><button class="brx" id="brdone">Done</button></div>'}
   el.innerHTML=h}
 let BROPEN=false;
 $("brn").addEventListener("click",e=>{if(e.target.closest("#brbtn")||e.target.closest("#brdone")){BROPEN=!BROPEN;brRender()}});
@@ -736,10 +747,10 @@ fetch("data/products.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).t
   $("status").textContent=`${d.products.length.toLocaleString()} products from ${d.stores.length} stores · updated ${t} (Karachi time)`;
   const dayfmt=iso=>new Date(iso).toLocaleDateString("en-GB",{timeZone:"Asia/Karachi",day:"numeric",month:"short"}),old=[];
   const MAN=d.manual||{};
-  Object.entries(d.asof||{}).forEach(([k,iso])=>{const e=$("up-"+k);if(!e)return;
-    if(MAN[k]){e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" offers":"Offer prices");return}
+  Object.entries(d.asof||{}).forEach(([k,iso])=>{const es=[...document.querySelectorAll('.up[data-k="'+k+'"]')];if(!es.length)return;
+    if(MAN[k]){es.forEach(e=>e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" offers":"Offer prices"));return}
     const stale=Date.now()-new Date(iso)>36*3600*1000;
-    e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" products · ":"")+(stale?"last updated ":"updated ")+dayfmt(iso);if(stale){e.classList.add("stale");old.push((STORES[k]||[k])[0]+" "+dayfmt(iso))}});
+    es.forEach(e=>{e.textContent=((d.counts||{})[k]?(d.counts[k]).toLocaleString()+" products · ":"")+(stale?"last updated ":"updated ")+dayfmt(iso);if(stale)e.classList.add("stale")});if(stale)old.push((STORES[k]||[k])[0]+" "+dayfmt(iso))});
   const last=Object.entries(d.asof||{}).filter(([k])=>!MAN[k]).map(x=>x[1]).sort().pop();CHIP={t:last?"Updated "+dayfmt(last)+(old.length?" · older data":""):"",old:old.length>0};setChip();
   if(old.length)$("status").textContent+=` · older data: ${old.join(", ")}`;
   Object.keys(MAN).forEach(k=>{$("status").textContent+=` · ${(STORES[k]||[k])[0]}: offer prices`});
