@@ -233,7 +233,10 @@ for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda
         it["ucat"] = it.get("ucat") or classify(it["category"], it["section"], it["sub"], it["name"])
         # Spar lists "Daal Moong Chilka" twice without a size: the dearer one is the 1 kg pack, the cheaper one the 500 g pack
         if d["store"] == "spar" and it["name"].strip().lower() == "spar daal moong chilka bag":
-            it["name"] += " 1Kg" if (it["sale"] or it["price"]) >= 350 else " 500Gm"
+            if it.get("sku") == "KES-004487":  # Spar titles it "Chilka" without a size, but the photo shows Daal Moong Sabut (500 g)
+                it["name"] = "SPAR Daal Moong Sabut Bag 500Gm"
+            else:
+                it["name"] += " 1Kg" if (it["sale"] or it["price"]) >= 350 else " 500Gm"
         it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"].split("~")[0], ()))  # match_as: the first flyer's name for the same product
         it["own"] = any(t in HOUSE.get(d["store"].split("~")[0], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
         raw.append(it)
@@ -251,6 +254,15 @@ def union(a, b, force=False):
         return
     parent[rb] = ra
     has[ra] |= has[rb]
+
+# image corrections (the store's own photo is wrong): item name -> name of the item whose photo to use
+IMG_FROM = {("chaseup", "Chase Up Moong Chilka Daal 1Kg"): "Chase Up Moong Chilka Daal 500Gm"}
+for (sk, nm), src in IMG_FROM.items():
+    a = [it for it in raw if stores[it["store"]] == sk and it["name"] == nm]
+    b = [it for it in raw if stores[it["store"]] == sk and it["name"] == src and it.get("image")]
+    if a and b:
+        for it in a:
+            it["image"] = b[0]["image"]
 
 PKG = re.compile(r"\b(pouch|pouches|bottle|btl|tin|jar|can|tube|sachet|refill|carton|tetra|box|pet)\b", re.I)
 def pkg(x):
@@ -335,16 +347,20 @@ if os.path.exists("manual/links/links.json"):
                 for j in b:
                     union(i, j)
 
-# 5) flyer B item = the same product as the flyer A item of that store when the names are the same (or match_as names it)
+# 5) a flyer B / C item = the same product as the flyer A (or B) item of that store when the names (or match_as) are the same,
+#    or when the words and the size are identical; each branch keeps its own price list
 nz2 = lambda x: re.sub(r"\s+", " ", x.lower()).strip()
-byname = {}
+byname, bykey = {}, {}
 for i, it in enumerate(raw):
-    if it.get("grp") == "A":
+    if it.get("grp") in ("A", "B"):
         byname.setdefault((it["store"], nz2(it["name"])), i)
+        bykey.setdefault((it["store"], frozenset(it["toks"]), it["size"]), i)
 for j, it in enumerate(raw):
-    if it.get("grp") == "B":
+    if it.get("grp") in ("B", "C"):
         i = byname.get((it["store"], nz2(it.get("match_as") or it["name"])))
-        if i is not None:
+        if i is None and it["grp"] == "C":
+            i = bykey.get((it["store"], frozenset(it["toks"]), it["size"]))
+        if i is not None and i != j:
             union(i, j, force=True)
 
 groups = defaultdict(list)
@@ -400,6 +416,10 @@ for items in groups.values():
     if len(shown) < 3 or brand in ("Ponam", "Spar", "Chase Up", "Spar Pulses", "Spar Vegetable"):
         brand = ""  # a store's own brand is not shown as the product's brand
     ucat = Counter(i["ucat"] for i in items).most_common(1)[0][0]
+    pic = next((x[4] for x in offers if x[4]), "")  # a branch price list without photos (Hyderi) borrows the product's photo
+    for x in offers:
+        if not x[4]:
+            x[4] = pic
     products.append([shown if len(shown) >= 3 else rep["name"], brand, rep["size"].split("|")[0], ucat, offers])
 
 # Default order: products sold in the most stores first (4, then 3, 2, 1), A-Z inside each group;
