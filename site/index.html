@@ -25,6 +25,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",sys
 .brp{margin-top:6px;max-width:520px;background:var(--white);border:2px solid var(--blue);border-radius:12px;padding:10px;display:grid;gap:8px}
 .brp label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--blue)}
 .brp select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111;width:100%}
+.brp input.cbi{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111;width:100%}
+.cb{position:relative}.cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:40;background:#fff;border:1px solid var(--blue);border-radius:8px;max-height:230px;overflow:auto;box-shadow:0 8px 20px rgba(0,0,0,.18);margin-top:2px}
+.cb.open .cbl{display:block}.cbo{padding:9px 10px;font-size:14px;font-weight:400;color:#111;cursor:pointer}.cbo:hover,.cbo.on{background:var(--bestbg)}.cbo.sel{font-weight:700;color:var(--blue)}.cbn{padding:9px 10px;font-size:13px;color:#777}
 .brp small{font-size:11.5px;color:#555;line-height:1.35}
 .brp .brx{justify-self:end;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:7px 16px;font:inherit;font-weight:700}
 body.tab-bsk .brn{display:none}
@@ -384,9 +387,14 @@ const catList=()=>PHONE()?[...CATS]:(CATSEL?[CATSEL]:[]);
 const SYNS={sela:"sella",selah:"sella",dal:"daal",dhal:"daal",maash:"mash",maah:"mash",masur:"masoor",musoor:"masoor",mung:"moong",mong:"moong",channa:"chana",aata:"atta",ata:"atta",sabit:"whole",sabut:"whole",chaki:"chakki",jeera:"zeera",haldi:"turmeric"};
 const norm=s=>s.replace(/[a-z0-9]+/g,w=>SYNS[w]||w);
 const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-function searcher(text){const toks=norm(text.toLowerCase()).split(/\s+/).filter(Boolean);
-  return {toks,ex:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)+"([^a-z0-9]|$)")),pre:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)))}}
-function search(list,S_){if(!S_.toks.length)return list;const ex=list.filter(p=>S_.ex.every(r=>r.test(p[5])));return ex.length?ex:list.filter(p=>S_.pre.every(r=>r.test(p[5])))}
+// A size typed in the search (1kg, 1000gm, 0.5kg, 500g, 1ltr) also finds nearby pack sizes: within 100 g/ml for 500+ sizes, 10% for smaller ones.
+const SZRE=/(\d+(?:\.\d+)?)\s*(kgs?|kilos?|grams?|gms?|g|mls?|ltrs?|litres?|liters?|l)\b/g;
+function parseSizes(t){const sz=[];const rest=t.replace(SZRE,(m,n,u)=>{n=parseFloat(n);u=u.toLowerCase();const big=/^(k|l)/.test(u)&&!/^(gr|gm|g)/.test(u),ml=/^(ml|l)/.test(u);sz.push({amt:Math.round(big?n*1000:n),u:ml?"ml":"g"});return " "});return {rest,sz}}
+function prodSizes(k){const out=[];(k||"").split("|").forEach(x=>{let m=/^(\d+(?:\.\d+)?)(g|ml)/.exec(x);if(m)out.push([parseFloat(m[1]),m[2]]);else if(m=/^(\d+)x(\d+(?:\.\d+)?)(g|ml)/.exec(x))out.push([m[1]*m[2],m[3]])});return out}
+const szOK=(p,sz)=>{const ps=prodSizes(p[2]);return sz.every(z=>{const tol=z.amt>=500?100:z.amt*0.1;return ps.some(x=>x[1]===z.u&&Math.abs(x[0]-z.amt)<=tol)})};
+function searcher(text){const P=parseSizes(norm(text.toLowerCase()));const toks=P.rest.split(/\s+/).filter(Boolean);
+  return {toks,sz:P.sz,ex:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)+"([^a-z0-9]|$)")),pre:toks.map(t=>new RegExp("(^|[^a-z0-9])"+reEsc(t)))}}
+function search(list,S_){if(S_.sz.length)list=list.filter(p=>szOK(p,S_.sz));if(!S_.toks.length)return list;const ex=list.filter(p=>S_.ex.every(r=>r.test(p[5])));return ex.length?ex:list.filter(p=>S_.pre.every(r=>r.test(p[5])))}
 const PAGE=50;
 const $=id=>document.getElementById(id);
 const eff=o=>o[3]||o[2];
@@ -504,7 +512,7 @@ function apply(){
   if(s==="gap")view.sort((a,b)=>gap(b)-gap(a));
   else if(s==="name")view.sort((a,b)=>a[0].localeCompare(b[0]));
   else if(s==="low")view.sort((a,b)=>(lowest(a)||1e12)-(lowest(b)||1e12));
-  const st=stats(view),label=cl.length>1?cl.length+" categories":c?esc(c):(q.length?"your search":"all categories");
+  const st=stats(view),label=cl.length>1?cl.length+" categories":c?esc(c):(q.length||S_.sz.length?"your search":"all categories");
   const only=SEL.size===1?[...SEL].map(k=>STORES[k][0])[0]:"";
   $("fsum").innerHTML=view.length?(only?`Showing ${view.length.toLocaleString()} products (${label}) from <b>${esc(only)}</b>.`:`Showing ${view.length.toLocaleString()} products (${label}).<span class="desk"> ${sumText(st)||"Not enough products sold in 2+ stores here for a price summary."}</span>`):"";
   sel=-1;shown=0;$("list").innerHTML="";$("listcol").scrollTop=0;more();updFilterBadge();qcatsRender();
@@ -522,24 +530,35 @@ bannerRender();
 let BR=[],BRSEL={},BRPG={};
 const brLabel=b=>b.name+", "+b.city;
 function brSave(){try{localStorage.setItem("branch-v1",JSON.stringify(BRSEL))}catch(e){}}
-function brLoad(){try{BRSEL=JSON.parse(localStorage.getItem("branch-v1")||"{}")||{}}catch(e){BRSEL={}}Object.keys(BRSEL).forEach(k=>{if(!BR.some(b=>b.id===BRSEL[k]))delete BRSEL[k]})}
+const brList=k=>BR.filter(b=>b.store===k).sort((x,y)=>x.name.localeCompare(y.name,"en",{sensitivity:"base"}));
+// one branch per store (single choice); the first branch of the alphabetical list is used until the user picks another
+function brLoad(){try{BRSEL=JSON.parse(localStorage.getItem("branch-v1")||"{}")||{}}catch(e){BRSEL={}}
+  Object.keys(STORES).forEach(k=>{const L=brList(k);if(!L.length){delete BRSEL[k];return}if(!L.some(b=>b.id===BRSEL[k]))BRSEL[k]=L[0].id})}
 // Some stores have price lists that differ by branch (offer o[9] = list "A"/"B"). With a branch chosen, only that branch's list is used;
 // with none chosen, list A is shown (list B only for products that have no A price).
 function offOK(p,o){const g=o[9];if(!g)return true;const sk=DATA.stores[o[0]],pg=BRPG[sk];if(!pg)return true;const c=BRSEL[sk];
   if(c)return !!(pg[g]&&pg[g].includes(c));
   return g==="A"||!p[4].some(x=>x[0]===o[0]&&x[9]==="A")}
 function brNames(sk,g){return BR.filter(b=>b.store===sk&&((BRPG[sk]||{})[g]||[]).includes(b.id)).map(b=>b.name)}
-function brSummary(){const n=Object.keys(BRSEL).length;if(!n)return"Choose your nearest branch";return Object.keys(STORES).filter(k=>BRSEL[k]).map(k=>{const b=BR.find(x=>x.id===BRSEL[k]);return STORES[k][0]+": "+b.name}).join(" · ")}
+function brSummary(){const n=Object.keys(BRSEL).length;if(!n)return"Choose your branches";return Object.keys(STORES).filter(k=>BRSEL[k]).map(k=>{const b=BR.find(x=>x.id===BRSEL[k]);return STORES[k][0]+": "+b.name}).join(" · ")}
+function cbOpts(k,q){q=(q||"").trim().toLowerCase();const L=brList(k).filter(b=>!q||brLabel(b).toLowerCase().includes(q));
+  return L.length?L.map(b=>`<div class="cbo${BRSEL[k]===b.id?" sel":""}" data-id="${b.id}">${esc(brLabel(b))}</div>`).join(""):'<div class="cbn">No branch found</div>'}
 function brRender(){
   const el=$("brn");if(!el||!BR.length)return;const open=BROPEN;
   let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Your branches</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
-  if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=BR.filter(b=>b.store===k);if(!L.length)return"";
-    return `<label>${esc(STORES[k][0])}<select data-brs="${k}"><option value="">All branches</option>${L.map(b=>`<option value="${b.id}"${BRSEL[k]===b.id?" selected":""}>${esc(brLabel(b))}</option>`).join("")}</select></label>`}).join("")+
-    '<small>Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah has two flyer price lists: one for Jinnah Avenue and one for its 10 other branches.</small><button class="brx" id="brdone">Done</button></div>'}
+  if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=brList(k);if(!L.length)return"";const c=L.find(b=>b.id===BRSEL[k])||L[0];
+    return `<label>${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")+
+    '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah has two flyer price lists: one for Jinnah Avenue and one for its 10 other branches.</small><button class="brx" id="brdone">Done</button></div>'}
   el.innerHTML=h}
 let BROPEN=false;
 $("brn").addEventListener("click",e=>{if(e.target.closest("#brbtn")||e.target.closest("#brdone")){BROPEN=!BROPEN;brRender()}});
-$("brn").addEventListener("change",e=>{const k=e.target.dataset.brs;if(!k)return;if(e.target.value)BRSEL[k]=e.target.value;else delete BRSEL[k];brSave();apply();brRender()});
+const cbClose=()=>document.querySelectorAll("#brn .cb.open").forEach(c=>{c.classList.remove("open");const i=c.querySelector("input"),k=c.dataset.k,b=BR.find(x=>x.id===BRSEL[k]);if(b)i.value=brLabel(b)});
+$("brn").addEventListener("focusin",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");document.querySelectorAll("#brn .cb.open").forEach(x=>{if(x!==c)x.classList.remove("open")});c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,"");c.classList.add("open");i.select()});
+$("brn").addEventListener("input",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,i.value);c.classList.add("open")});
+$("brn").addEventListener("keydown",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");if(e.key==="Escape"){cbClose();i.blur()}else if(e.key==="Enter"){const o=c.querySelector(".cbo");if(o)brPick(c.dataset.k,o.dataset.id)}});
+function brPick(k,id){BRSEL[k]=id;brSave();apply();brRender()}
+$("brn").addEventListener("pointerdown",e=>{const o=e.target.closest(".cbo");if(o){e.preventDefault();brPick(o.closest(".cb").dataset.k,o.dataset.id)}});
+$("brn").addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest("#brn .cb"))cbClose()},120));
 fetch("branches.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{BR=j.branches||[];BRPG=j.price_groups||{};brLoad();brRender();if(DATA)apply()}).catch(()=>{});
 // ================= Grocery basket: total cost for each store =================
 let BASKET={},KEYMAP={},bView=[],bShown=0;const BPAGE=60;
