@@ -231,6 +231,9 @@ for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda
         if it["grp"] != "B" and not offline:
             counts[d["store"]] = counts.get(d["store"], 0) + 1  # grocery products listed by each store
         it["ucat"] = it.get("ucat") or classify(it["category"], it["section"], it["sub"], it["name"])
+        # Spar lists "Daal Moong Chilka" twice without a size: the dearer one is the 1 kg pack, the cheaper one the 500 g pack
+        if d["store"] == "spar" and it["name"].strip().lower() == "spar daal moong chilka bag":
+            it["name"] += " 1Kg" if (it["sale"] or it["price"]) >= 350 else " 500Gm"
         it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"].split("~")[0], ()))  # match_as: the first flyer's name for the same product
         it["own"] = any(t in HOUSE.get(d["store"].split("~")[0], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
         raw.append(it)
