@@ -23,6 +23,8 @@ S.headers.update({
 })
 
 
+OFFER_RE = re.compile(r"\b(offer|promo\w*|discount\w*|free|bonus|deal)\b", re.I)
+
 def slug(text, sid):
     """Store page address piece, e.g. 'Pulses & Grains', 40517 -> 'pulses--grains-40517'"""
     return re.sub(r"[^a-z0-9 -]", "", (text or "").lower().strip()).replace(" ", "-") + f"-{sid}"
@@ -110,6 +112,9 @@ def scrape(name, cfg):
                                     price = float(bs["price"])
                                 if bs.get("price_overrided"):
                                     disc = float(bs.get("discount_price") or 0)
+                            desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", str(r.get("description") or "")))
+                            om = OFFER_RE.search(desc)  # keep only the part of the description that mentions an offer
+                            note = desc[max(0, om.start() - 60):om.end() + 100].strip() if om else ""
                             u, pk, uom = pack_info(r) if price <= 0 and disc <= 0 else (0, 0, 0)
                             items.append({
                                 "id": r["id"], "sku": r.get("tp_deal_code") or "",
@@ -118,6 +123,7 @@ def scrape(name, cfg):
                                 "price": price, "sale": disc if 0 < disc < price else 0,
                                 "image": r.get("img_url") or "",
                                 "in_stock": bool(r.get("availability")),
+                                **({"note": note} if note else {}),
                                 **({"unit": u, "pack": pk, "uom": uom} if price <= 0 and disc <= 0
                                    and (u or pk) else {}),
                                 "category": menu.get("name", ""), "section": sec.get("name", ""),

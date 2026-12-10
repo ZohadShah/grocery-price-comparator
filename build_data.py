@@ -194,11 +194,21 @@ import datetime, os, zipfile
 for zf in sorted(glob.glob("manual/kifayah*_images*.zip")):  # flyer pictures travel as zips so they upload in one step
     Path("site/kifayah").mkdir(parents=True, exist_ok=True)
     zipfile.ZipFile(zf).extractall("site/kifayah")
+for zf in sorted(glob.glob("manual/imtiaz_offline_images*.zip")):
+    Path("site/imtiaz_offline").mkdir(parents=True, exist_ok=True)
+    zipfile.ZipFile(zf).extractall("site/imtiaz_offline")
 today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5)).strftime("%Y-%m-%d")  # Karachi date
 # Online stores come from the daily scrape (raw/); flyer stores are typed in once (manual/) and expire on their own date.
 for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda x: os.path.basename(x)):
     d = json.load(open(f, encoding="utf-8"))
-    if f.startswith("manual"):
+    offline = bool(d.get("offline"))  # flyer prices of a store that is also scraped online: only products the online shop lacks are kept
+    if offline:
+        if d.get("valid_until") and today > d["valid_until"]:
+            print(f"{d['store']}: offline flyer ended {d['valid_until']}, left out")
+            continue
+        d["store"] += "~off"
+        d["scraped_at"] = d["as_of"] = d.get("as_of") or today
+    elif f.startswith("manual"):
         if d.get("valid_until") and today > d["valid_until"]:
             print(f"{d['store']}: flyer offers ended {d['valid_until']}, left out")
             continue
@@ -215,12 +225,14 @@ for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda
             continue
         resolve_price(it)
         it["store"] = stores.index(d["store"])
-        it["grp"] = d.get("group", "A") if f.startswith("manual") else ""
-        if it["grp"] != "B":
+        it["grp"] = "" if offline else (d.get("group", "A") if f.startswith("manual") else "")
+        it["off"] = offline
+        it["note"] = it.get("note") or ""
+        if it["grp"] != "B" and not offline:
             counts[d["store"]] = counts.get(d["store"], 0) + 1  # grocery products listed by each store
-        it["ucat"] = classify(it["category"], it["section"], it["sub"], it["name"])
-        it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"], ()))  # match_as: the first flyer's name for the same product
-        it["own"] = any(t in HOUSE.get(d["store"], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
+        it["ucat"] = it.get("ucat") or classify(it["category"], it["section"], it["sub"], it["name"])
+        it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"].split("~")[0], ()))  # match_as: the first flyer's name for the same product
+        it["own"] = any(t in HOUSE.get(d["store"].split("~")[0], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
         raw.append(it)
 
 parent = list(range(len(raw)))
@@ -237,6 +249,22 @@ def union(a, b, force=False):
     parent[rb] = ra
     has[ra] |= has[rb]
 
+PKG = re.compile(r"\b(pouch|pouches|bottle|btl|tin|jar|can|tube|sachet|refill|carton|tetra|box|pet)\b", re.I)
+def pkg(x):
+    return frozenset(m.lower() for m in PKG.findall(x["name"]))
+
+def ratio_ok(a, b):
+    pa, pb = a["sale"] or a["price"], b["sale"] or b["price"]
+    return pa > 0 and pb > 0 and max(pa, pb) <= 1.5 * min(pa, pb) and pkg(a) == pkg(b)
+
+def sameprod(a, b):
+    """Same store, same words, same size: one product listed twice, the lower price is probably a promotion.
+    A price about 2x, 3x, 4x... higher is a multi-pack / carton sold under the same name: a different product.
+    So: needs a size in the name, and the prices must be within 1.5x of each other."""
+    pa, pb = a["sale"] or a["price"], b["sale"] or b["price"]
+    # "Softlan 1000ml" and "Softlan Pouch 1000ml" are different products (the unnamed one is usually the bottle)
+    return bool(a["size"]) and pa > 0 and pb > 0 and max(pa, pb) <= 1.5 * min(pa, pb) and pkg(a) == pkg(b)
+
 # 1) same barcode, 2) same words + same size
 seen = {}
 for i, it in enumerate(raw):
@@ -247,9 +275,22 @@ for i, it in enumerate(raw):
         keys.append(("sku", it["store"], str(it["sku"]), it["sale"] or it["price"]))
     for k in keys:
         if k in seen:  # identical pulses listed twice by one store are the same product
-            union(i, seen[k], force=(k[0] == "sku" or (k[0] == "nm" and (bool(it["toks"] & PULSES) or "|" in it["size"]))))
+            union(i, seen[k], force=(k[0] == "sku" or (k[0] == "nm" and (((bool(it["toks"] & PULSES) or "|" in it["size"]) and ratio_ok(it, raw[seen[k]])) or sameprod(it, raw[seen[k]])))))
         else:
             seen[k] = i
+
+# 2b) one store listing the same product twice, differing only by a generic word ("Tea", "Pkt"): the same product
+SAMEGEN = {"tea", "pack", "packet", "pkt", "pouch", "pouches", "pp"}
+sg = {}
+for i, it in enumerate(raw):
+    t = frozenset(it["toks"] or ()) - SAMEGEN
+    if t:
+        k = (it["store"], t, it["size"])
+        if k in sg:
+            if sameprod(it, raw[sg[k]]):
+                union(i, sg[k], force=True)
+        else:
+            sg[k] = i
 
 # 3) similar words, same size
 bysize = defaultdict(list)
@@ -307,16 +348,34 @@ groups = defaultdict(list)
 for i, it in enumerate(raw):
     groups[find(i)].append(it)
 
+FREE = re.compile(r"(?:\+|\bget\b|\bwith\b|\bbuy\b)\s*(?:\d+\S*\s+)?(?:\w+\s+){0,2}free\b|\b\d+\s*(?:gm?|g|ml|ltr|kg|pcs?|'?s)\s+free\b|\bfree\s+(?:gift|stationery|toy|bag|cup|mug|bottle|tumbler|item)\b|\bbonus\s+(?:pack|offer)\b", re.I)
+def promo(x):
+    """Label for an online listing whose name or description mentions an offer."""
+    t = x["name"] + " " + x["note"]
+    if FREE.search(t) and not re.search(r"gluten|bpa|bis free|free\s*&", t, re.I):
+        return "Free item"
+    m = re.search(r"\b(offer|promo\w*|discount\w*|deal)\b", t, re.I)
+    return {"offer": "Offer", "deal": "Offer", "discount": "Discount"}.get(m.group(1).lower(), "Promotion") if m else ""
+DBG = {"dropped": [], "samestore": []}
 products = []
 for items in groups.values():
+    offs = [i for i in items if i["off"]]
+    if offs:  # offline flyer item: keep only if the online shop of the same store does not list the product
+        base = {stores[i["store"]].split("~")[0] for i in offs}
+        if any(not i["off"] and stores[i["store"]] in base for i in items):
+            DBG["dropped"].append([[i["name"], i["sale"] or i["price"]] for i in offs] + [["ONLINE: " + i["name"], i["sale"] or i["price"]] for i in items if not i["off"] and stores[i["store"]] in base])
+            items = [i for i in items if not i["off"]]
     best = {}  # one listing per store (and flyer price list): the cheapest available one (a price of 0 means "not available")
-    rank = lambda x: ((x["sale"] or x["price"]) <= 0, x["sale"] or x["price"])
+    rank = lambda x: ((x["sale"] or x["price"]) <= 0, x["sale"] or x["price"], promo(x) != "Free item")  # lowest price; on a tie, the listing with a free item
+    _c = Counter((i["store"], i["grp"]) for i in items)
+    if any(v > 1 for v in _c.values()):  # a store listing the same product more than once: keep the lowest price
+        DBG["samestore"].append([[stores[i["store"]], i["grp"], i["name"], i["sale"] or i["price"]] for i in items if _c[(i["store"], i["grp"])] > 1])
     for it in items:
         bk = (it["store"], it["grp"])
         if bk not in best or rank(it) < rank(best[bk]):
             best[bk] = it
     rep = max(items, key=lambda x: (stores[x["store"]] not in manual, len(x["name"])))  # flyer names only if no online store lists it
-    offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo"), o["grp"]]
+    offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo"), o["grp"], "" if (o["grp"] or o["off"]) else promo(o)]
               for (s, _g), o in sorted(best.items(), key=lambda kv: (kv[0][0], kv[0][1]))]
     brand = rep["brand"] if rep["brand"] not in (0, "0") else ""
     hw = HOUSE.get(stores[rep["store"]], ())
@@ -345,13 +404,15 @@ for items in groups.values():
 # A store with two flyer price sets (groups A and B) appears once in the store list; its offers keep the group in o[9].
 uniq = []
 for k in stores:
-    if k not in uniq:
-        uniq.append(k)
+    if k.split("~")[0] not in uniq:
+        uniq.append(k.split("~")[0])
 for p in products:
     for o in p[4]:
-        o[0] = uniq.index(stores[o[0]])
+        o[0] = uniq.index(stores[o[0]].split("~")[0])
 stores = uniq
 products.sort(key=lambda p: (-len({o[0] for o in p[4]}), p[0][:1].isdigit(), p[0].lower()))
+if os.environ.get("BUILD_DEBUG"):
+    json.dump(DBG, open(os.environ["BUILD_DEBUG"], "w"), ensure_ascii=False)
 out = Path("site/data")
 out.mkdir(parents=True, exist_ok=True)
 stamp = max((json.load(open(f))["scraped_at"] for f in glob.glob("raw/*.json")), default="")
