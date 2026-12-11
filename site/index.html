@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0B7A75">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -408,7 +410,7 @@ function search(list,S_){if(S_.sz.length)list=list.filter(p=>szOK(p,S_.sz));if(!
 const PAGE=50;
 const $=id=>document.getElementById(id);
 const eff=o=>o[3]||o[2];
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rs=n=>"Rs "+Math.round(n).toLocaleString("en-PK");
 const sname=o=>(STORES[DATA.stores[o[0]]]||[DATA.stores[o[0]]])[0];
 const surl=o=>{const s=STORES[DATA.stores[o[0]]];return s&&o[7]?s[1]+o[7]:""};
