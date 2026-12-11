@@ -79,6 +79,7 @@ input[type=checkbox]{accent-color:var(--blue)}
 .wrap{max-width:1700px;margin:8px auto 0;padding:0 14px 20px;display:grid;grid-template-columns:minmax(380px,600px) 1fr;gap:12px;align-items:start}
 #list{display:flex;flex-direction:column;gap:6px;min-width:0}
 .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.exp{display:none}
 .row:hover{border-color:var(--blue)}
 .row.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .pic{border:0;padding:0;background:var(--white);border-radius:6px;width:60px;height:60px;cursor:pointer}
@@ -268,7 +269,8 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .qdd b{font-weight:700}.qdd i{font-style:normal;font-size:20px;transition:transform .15s}.qdd[aria-expanded=true] i{transform:rotate(180deg)}
   .qpanel{position:absolute;left:10px;right:10px;top:44px;z-index:8;background:var(--white);border:2px solid var(--blue);border-radius:12px;box-shadow:0 8px 22px rgba(11,59,58,.3);max-height:52vh;overflow:auto;padding:4px 8px}
   .wrap{padding:0 10px 10px;margin-top:6px}
-  .row{padding:9px}
+  .row{padding:9px;position:relative;cursor:default}.row .name{display:block;padding-right:42px;cursor:default}.row .name:hover{text-decoration:none}.row .meta{padding-right:42px}
+  .exp{display:flex;align-items:center;justify-content:center;position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:1.5px solid #0F766E;background:#E6F4F2;color:#0F766E;padding:0;cursor:pointer}.exp:active{background:#0F766E;color:#fff}
   .offers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .o{min-width:0;padding:4px 6px}
   .row .sku{display:none}
@@ -461,7 +463,7 @@ function offersHtml(p){
   return list.sort((a,b)=>a.i-b.i).map(x=>x.h).join("");
 }
 function card(p,i){
-  return `<div class="row ${i===sel?"sel":""}" data-i="${i}"><button class="name" data-i="${i}">${esc(p[0])}</button><div class="meta">${esc(p[1]||"")}${p[1]&&p[3]?" · ":""}${esc(p[3]||"")}</div>
+  return `<div class="row ${i===sel?"sel":""}" data-i="${i}"><button class="name" data-i="${i}">${esc(p[0])}</button><button class="exp" data-i="${i}" aria-label="See large pictures and compare stores" title="Large pictures and comparison"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="meta">${esc(p[1]||"")}${p[1]&&p[3]?" · ":""}${esc(p[3]||"")}</div>
     <div class="offers">${offersHtml(p)}</div>${notes(p)}</div>`}
 function nextImg(el){let r=JSON.parse(el.dataset.alt||"[]");if(r.length){el.src=r.shift();el.dataset.alt=JSON.stringify(r)}else{el.onerror=null;el.style.visibility="hidden"}}
 function select(i){
@@ -482,7 +484,7 @@ $("panel").addEventListener("click",e=>{
   const b=e.target.closest(".addb");if(!b)return;const k=b.dataset.k;
   bset(k,BASKET[k]?0:1);const inb=!!BASKET[k];b.classList.toggle("in",inb);b.textContent=inb?"✓ In your basket (tap to remove)":"+ Add to my basket"});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel()});
-$("list").addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-i]");if(r)select(+r.dataset.i)});
+$("list").addEventListener("click",e=>{if(e.target.closest("a"))return;if(PHONE()&&!e.target.closest(".exp"))return;const r=e.target.closest("[data-i]");if(r)select(+r.dataset.i)});
 // ---- summaries: who is cheapest, who is dearest (only products sold in 2+ stores, unusual gaps left out)
 function stats(list){
   const acc={};let n=0;
