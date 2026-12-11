@@ -237,7 +237,10 @@ for f in sorted(glob.glob("raw/*.json") + glob.glob("manual/*.json"), key=lambda
                 it["name"] = "SPAR Daal Moong Sabut Bag 500Gm"
             else:
                 it["name"] += " 1Kg" if (it["sale"] or it["price"]) >= 350 else " 500Gm"
-        it["toks"], it["size"], it["first"] = parse(it.get("match_as") or it["name"], HOUSE.get(d["store"].split("~")[0], ()))  # match_as: the first flyer's name for the same product
+        pname = it.get("match_as") or it["name"]
+        if it["ucat"] == "Beverages":
+            pname = re.sub(r"\bcans?\b", "tin", pname, flags=re.I)  # beverages: "can" = "tin"
+        it["toks"], it["size"], it["first"] = parse(pname, HOUSE.get(d["store"].split("~")[0], ()))  # match_as: the first flyer's name for the same product
         it["own"] = any(t in HOUSE.get(d["store"].split("~")[0], ()) for t in re.findall(r"[a-z0-9]+", it["name"].lower().replace("'", "")))
         raw.append(it)
 
@@ -266,7 +269,9 @@ for (sk, nm), src in IMG_FROM.items():
 
 PKG = re.compile(r"\b(pouch|pouches|bottle|btl|tin|jar|can|tube|sachet|refill|carton|tetra|box|pet)\b", re.I)
 def pkg(x):
-    return frozenset(m.lower() for m in PKG.findall(x["name"]))
+    # in beverages a "can" and a "tin" are the same packaging
+    ws = (m.lower() for m in PKG.findall(x["name"]))
+    return frozenset("tin" if (w == "can" and x.get("ucat") == "Beverages") else w for w in ws)
 
 def ratio_ok(a, b):
     pa, pb = a["sale"] or a["price"], b["sale"] or b["price"]
