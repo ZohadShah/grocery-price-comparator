@@ -228,7 +228,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .updchip.warn{background:var(--orange);color:var(--ink)}
   #install{margin:0!important}
   .banner{border-bottom:0;background:#EAF7F6}header{border-bottom:3px solid var(--orange)}
-  .banner>div{padding:0 0 10px;gap:7px;overflow:hidden}.mqg{gap:7px;padding-right:7px}
+  .banner>div{padding:5px 0;gap:7px;overflow:hidden}.mqg{gap:7px;padding-right:7px}
   .bl{display:none}
   .st{flex:0 0 auto;padding:5px 9px 5px 12px;font-size:11px;gap:5px;line-height:1.15}
   .st::before{left:3px;top:6px;bottom:6px;width:3px}
@@ -236,6 +236,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .st{flex-direction:column;align-items:center;gap:2px;padding:3px 10px;text-align:center;border:1px solid #CFE6E4}.st::before{display:none}
   .sn small{display:block;font-size:11px;font-weight:700;color:var(--blue);line-height:1.1}.sn small .u{display:none}
   :root{--bg:#D3EEEB}body,#top{background:#D3EEEB}
+  #top{display:flex;flex-direction:column}#top>*,#cmpTools>*{order:5}#cmpTools{display:contents}#top>header{order:0}#top>.banner{order:1}#cmpTools>.sum:first-child{order:2}#top>header{margin:0;width:auto}#top>*{min-width:0;max-width:100%}#top>.brn{order:3}
   body.tab-bsk .banner{display:none}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0;gap:0;background:var(--white);border-top:1px solid var(--line);height:62px}
   .tab{flex:1;border:0;border-radius:0;background:var(--white);color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;padding:6px;position:relative}
@@ -555,7 +556,7 @@ function cbOpts(k,q){q=(q||"").trim().toLowerCase();const L=brList(k).filter(b=>
   return L.length?L.map(b=>`<div class="cbo${BRSEL[k]===b.id?" sel":""}" data-id="${b.id}">${esc(brLabel(b))}</div>`).join(""):'<div class="cbn">No branch found</div>'}
 function brRender(){
   const el=$("brn");if(!el||!BR.length)return;const open=BROPEN;
-  let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Selected Branches</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
+  let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Select Branch</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
   if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=brList(k);if(!L.length)return"";const c=L.find(b=>b.id===BRSEL[k])||L[0];
     return `<label>${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")+
     '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah prices depend on the branch you select.</small><button class="brx" id="brdone">Done</button></div>'}
