@@ -1,14 +1,20 @@
 """Daily scraper: writes raw/<store>.json for each store. Run: python scrape.py [store]"""
 import json, re, sys, time, datetime
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
 
-# Branch ids were captured with the delivery area set to Bahadurabad, Karachi.
+# "br" is the main delivery branch (captured with the delivery area set to Bahadurabad, Karachi); "branches" lists
+# every Karachi delivery branch of the store. Prices are the same in all of them, but the products listed,
+# their stock and some offers differ, so each branch is scanned and the results are merged (see merge()).
 STORES = {
-    "imtiaz":    {"base": "https://shop.imtiaz.com.pk",      "rest": 55126, "br": 54934, "app": "imtiaz"},
-    "chaseup":   {"base": "https://www.chaseupgrocery.com",  "rest": 55525, "br": 56119, "app": "chaseup"},
+    "imtiaz":    {"base": "https://shop.imtiaz.com.pk",      "rest": 55126, "br": 54934, "app": "imtiaz",
+                 "branches": {54934: "Korangi Warehouse", 54940: "Global", 54943: "Clifton"}},
+    "chaseup":   {"base": "https://www.chaseupgrocery.com",  "rest": 55525, "br": 56119, "app": "chaseup",
+                 "branches": {56119: "Johar", 56246: "Sea View", 56247: "Nazimabad"}},
     "binhashim": {"base": "https://www.binhashimonline.pk",  "rest": 55248, "br": 55203, "app": "binhashimpharmacysupermarket"},
-    "spar":      {"base": "https://store.spar.pk",           "rest": 54955, "br": 54346, "app": "spar"},
+    "spar":      {"base": "https://store.spar.pk",           "rest": 54955, "br": 54346, "app": "spar",
+                 "branches": {54346: "Sharfabad", 55045: "KDA", 55121: "NNZ", 56242: "DHA"}},
 }
 DELAY, PER_PAGE, MAX_PAGES = 0.3, 30, 60
 # Lists such as "Earn Loyalty Coins" or "Promotions" repeat products that also sit in their real category
@@ -69,12 +75,13 @@ def get(url, params):
     return []
 
 
-def scrape(name, cfg):
+def scrape(name, cfg, br=None):
     base = cfg["base"]
+    br = br or cfg["br"]
     # The stores' API refuses requests without these headers (found by recording the browser).
     S.headers.update({"rest-id": str(cfg["rest"]), "app-name": cfg["app"],
                       "timezone": "Asia/Karachi", "Accept-Language": "en-PK"})
-    ids = {"restId": cfg["rest"], "rest_brId": cfg["br"], "delivery_type": 0}
+    ids = {"restId": cfg["rest"], "rest_brId": br, "delivery_type": 0}
     items, seen, hidden, pos = [], set(), 0, {}
     for menu in get(f"{base}/api/menu-section", ids):
         for sec in menu.get("section", []):
@@ -133,10 +140,65 @@ def scrape(name, cfg):
                             })
                             pos[r["id"]] = len(items) - 1
                     LOG.append(f"   sub {sub.get('name')} (id {sub['id']}): {len(items) - before} items")
-                    print(f"   {name}: {len(items)} items so far ({sub.get('name')})", flush=True)
-    LOG.append(f"HIDDEN (not active at this branch, left out): {hidden}")
-    print(f"   {name}: {hidden} items left out because they are not active at this branch")
+                    pass
+    LOG.append(f"HIDDEN (not active at branch {br}, left out): {hidden}")
+    print(f"   {name}/{br}: {hidden} items left out because they are not active at this branch")
     return items
+
+
+def merge(name, cfg, results):
+    """results: {branch id: items scraped at that branch}. The main branch's list is the base; every item gets
+       b = branches that list it (only when not all), x = branches where it is listed but out of stock,
+       f = branches where its offer applies (only when it differs). Products listed only at other branches are added."""
+    ok = [b for b in cfg["branches"] if len(results.get(b, [])) >= 50]
+    main = cfg["br"]
+    key = lambda it: it["id"]  # the same item has the same id in every branch (SKUs repeat within a branch)
+    has_offer = lambda it: bool(it.get("note")) or it["sale"] > 0
+    merged, idx = [], {}
+    for b in [main] + [x for x in ok if x != main]:
+        for it in results[b]:
+            k = key(it)
+            if k not in idx:
+                idx[k] = len(merged)
+                merged.append({**it, "_at": {}})
+            m = merged[idx[k]]
+            m["_at"][b] = it
+            if not m.get("note") and it.get("note"):
+                m["note"] = it["note"]
+            if not m["sale"] and it["sale"]:
+                m["sale"] = it["sale"]
+    for m in merged:
+        at = m.pop("_at")
+        listed = sorted(at)
+        stock = [b for b in listed if at[b]["in_stock"]]
+        m["in_stock"] = bool(stock)
+        if len(listed) < len(ok):
+            m["b"] = listed
+        oos = [b for b in listed if b not in stock]
+        if oos and stock:
+            m["x"] = oos
+        off = [b for b in listed if has_offer(at[b])]
+        if off and len(off) < len(listed):
+            m["f"] = off
+    return merged, ok
+
+
+def run_store(name, cfg):
+    S.headers.update({"rest-id": str(cfg["rest"]), "app-name": cfg["app"],
+                      "timezone": "Asia/Karachi", "Accept-Language": "en-PK"})
+    brs = list(cfg.get("branches") or {cfg["br"]: ""})
+    if len(brs) == 1:
+        return scrape(name, cfg), {cfg["br"]: cfg.get("branches", {}).get(cfg["br"], "")}
+    with ThreadPoolExecutor(max_workers=len(brs)) as ex:  # all branches at the same time
+        futs = {b: ex.submit(scrape, name, cfg, b) for b in brs}
+        results = {b: f.result() for b, f in futs.items()}
+    for b in brs:
+        LOG.append(f"BRANCH {b} {cfg['branches'][b]}: {len(results[b])} items")
+    if len(results.get(cfg["br"], [])) < 50:
+        return results.get(cfg["br"], []), {}
+    items, ok = merge(name, cfg, results)
+    LOG.append(f"MERGED: {len(items)} items; branches kept: {ok}")
+    return items, {b: cfg["branches"][b] for b in ok}
 
 
 if __name__ == "__main__":
@@ -145,7 +207,7 @@ if __name__ == "__main__":
     for name in todo:
         print("==", name)
         LOG.clear()
-        items = scrape(name, STORES[name])
+        items, branches = run_store(name, STORES[name])
         Path("raw").mkdir(exist_ok=True)
         Path(f"raw/{name}_log.txt").write_text("\n".join(LOG), encoding="utf-8")
         if len(items) < 50:  # protect yesterday's data if a store blocks us
@@ -153,5 +215,5 @@ if __name__ == "__main__":
             continue
         Path(f"raw/{name}.json").write_text(json.dumps({
             "store": name, "scraped_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            "items": items}), encoding="utf-8")
+            "branches": {str(k): v for k, v in branches.items()}, "items": items}), encoding="utf-8")
         print(f"   saved {len(items)} items")

@@ -400,6 +400,7 @@ for items in groups.values():
             best[bk] = it
     rep = max(items, key=lambda x: (stores[x["store"]] not in manual, len(x["name"])))  # flyer names only if no online store lists it
     offers = [[s, o["sku"], o["price"], o["sale"], o["image"], int(o["in_stock"] and (o["sale"] or o["price"]) > 0), o["name"], o.get("path", ""), o.get("packinfo"), o["grp"], "" if (o["grp"] or o["off"]) else promo(o)]
+              + ([{k: o[k] for k in ("b", "x", "f") if o.get(k)}] if any(o.get(k) for k in ("b", "x", "f")) else [])  # o[11]: delivery branches that list it (b), where it is out of stock (x), where its offer applies (f)
               for (s, _g), o in sorted(best.items(), key=lambda kv: (kv[0][0], kv[0][1]))]
     brand = rep["brand"] if rep["brand"] not in (0, "0") else ""
     hw = HOUSE.get(stores[rep["store"]], ())
