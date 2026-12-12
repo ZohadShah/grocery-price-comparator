@@ -79,6 +79,7 @@ input[type=checkbox]{accent-color:var(--blue)}
 .wrap{max-width:1700px;margin:8px auto 0;padding:0 14px 20px;display:grid;grid-template-columns:minmax(380px,600px) 1fr;gap:12px;align-items:start}
 #list{display:flex;flex-direction:column;gap:6px;min-width:0}
 .row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+#tab-off{display:none}#offpage{display:none}.offs{display:none}
 .exp{display:none}
 .row:hover{border-color:var(--blue)}
 .row.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
@@ -269,6 +270,12 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   .qdd b{font-weight:700}.qdd i{font-style:normal;font-size:20px;transition:transform .15s}.qdd[aria-expanded=true] i{transform:rotate(180deg)}
   .qpanel{position:absolute;left:10px;right:10px;top:44px;z-index:8;background:var(--white);border:2px solid var(--blue);border-radius:12px;box-shadow:0 8px 22px rgba(11,59,58,.3);max-height:52vh;overflow:auto;padding:4px 8px}
   .wrap{padding:0 10px 10px;margin-top:6px}
+  #tab-off{display:flex}#offpage:not([hidden]){display:block;padding:8px 10px 80px}body.tab-off .brn,body.tab-off .banner{display:none}.offs{display:block}
+  .offs{margin:0 0 8px}.offs input{width:100%;box-sizing:border-box;border:2px solid #0F766E;border-radius:12px;padding:11px 14px;font:inherit;font-size:15px;background:#fff;color:#222}
+  .ofc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.ofc button{flex:0 0 auto;border:1.5px solid #0F766E;background:#fff;color:#0F766E;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700}.ofc button.on{background:#0F766E;color:#fff}
+  .ofg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.of{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;font:inherit}.of .im{height:110px;border-radius:8px;background:#f4f7f7 center/contain no-repeat}.of .tg{position:absolute;top:6px;left:6px;background:#F2A33A;color:#3a2500;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}.of .sn{font-size:11px;font-weight:800;color:var(--c)}.of .nm{font-size:12px;line-height:1.25;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}.of .pr{font-weight:800;color:var(--deep);font-size:14px}.of .pr s{font-weight:400;color:#8a9;font-size:11px;margin-left:4px}
+  .of .src{margin-top:2px;font-size:12px;font-weight:700;color:#0F766E;text-decoration:none;border-top:1px solid var(--line);padding-top:5px}
+  .ofn{font-size:11px;color:#5b6b6a;margin:10px 2px}
   .row{padding:9px;position:relative;cursor:default}.row .name{display:block;padding-right:42px;cursor:default}.row .name:hover{text-decoration:none}.row .meta{padding-right:42px}
   .exp{display:flex;align-items:center;justify-content:center;position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:1.5px solid #0F766E;background:#E6F4F2;color:#0F766E;padding:0;cursor:pointer}.exp:active{background:#0F766E;color:#fff}
   .offers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -343,7 +350,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 </header>
 <nav class="banner" aria-label="Stores compared"><div id="banner"></div></nav>
 <div class="brn" id="brn"></div>
-<div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lf">Price comparison</span><span class="ls">Compare</span></button><button class="tab" id="tab-bsk" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l2.4 11h9.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="lf">Grocery basket</span><span class="ls">Basket</span> <span class="badge" id="bcount">0</span></button><button class="tab" id="tab-acc" aria-haspopup="dialog" aria-label="Account"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/></svg><span>Account</span></button></div>
+<div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lf">Price comparison</span><span class="ls">Compare</span></button><button class="tab" id="tab-bsk" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l2.4 11h9.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="lf">Grocery basket</span><span class="ls">Basket</span> <span class="badge" id="bcount">0</span></button><button class="tab" id="tab-off" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><span class="lf">Store offers</span><span class="ls">Offers</span></button><button class="tab" id="tab-acc" aria-haspopup="dialog" aria-label="Account"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/></svg><span>Account</span></button></div>
 <div id="cmpTools">
 <div class="sum"><div id="overall"></div></div>
 <div class="qcats" id="qcats"></div>
@@ -366,6 +373,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   <div id="listcol"><div id="list"></div><button class="more" id="more" hidden>Show more</button></div>
   <aside id="panel" aria-live="polite"><p class="hint">Click a product to see a large picture and the price in every store.</p></aside>
 </div>
+<section id="offpage" hidden><div class="offs"><input id="offq" type="search" placeholder="Search offers" aria-label="Search offers" autocomplete="off"></div><div id="offchips" class="ofc"></div><div id="offgrid" class="ofg"></div><p id="offnote" class="ofn"></p></section>
 <section id="basket" hidden>
   <div id="pick">
     <h2 class="bh"><span>1. Choose your products</span><button class="clear done" id="pdone">Done</button></h2>
@@ -642,12 +650,29 @@ function setChip(){const bsk=document.body.classList.contains("tab-bsk");const e
   if(bsk){const n=Object.keys(BASKET).length;e.textContent=n+" product"+(n===1?"":"s");e.classList.remove("warn")}
   else{e.textContent=CHIP.t;e.classList.toggle("warn",CHIP.old)}}
 let CHIP={t:"",old:false};
-function showTab(t){const b=t==="bsk";$("tab-cmp").classList.toggle("on",!b);$("tab-bsk").classList.toggle("on",b);
-  $("tab-cmp").setAttribute("aria-selected",!b);$("tab-bsk").setAttribute("aria-selected",b);
-  $("cmpTools").hidden=b;document.querySelector(".wrap").hidden=b;$("basket").hidden=!b;
-  document.body.classList.toggle("tab-bsk",b);document.body.classList.remove("addmode");closeSheet();closePanel();
-  $("apptitle").textContent=b?"Grocery basket":"Sasti Shopping";
-  if(b&&DATA){pkRender();renderBasket()}setChip()}
+function showTab(t){const b=t==="bsk",o=t==="off",h=b||o;$("tab-cmp").classList.toggle("on",!h);$("tab-bsk").classList.toggle("on",b);$("tab-off").classList.toggle("on",o);
+  $("tab-cmp").setAttribute("aria-selected",!h);$("tab-bsk").setAttribute("aria-selected",b);$("tab-off").setAttribute("aria-selected",o);
+  $("cmpTools").hidden=h;document.querySelector(".wrap").hidden=h;$("basket").hidden=!b;$("offpage").hidden=!o;
+  document.body.classList.toggle("tab-bsk",b);document.body.classList.toggle("tab-off",o);document.body.classList.remove("addmode");closeSheet();closePanel();
+  $("apptitle").textContent=b?"Grocery basket":o?"Store offers":"Sasti Shopping";
+  if(b&&DATA){pkRender();renderBasket()}if(o)offersRender();window.scrollTo(0,0);setChip()}
+let OFS="all";
+function offersRender(){if(!DATA)return;const by={};
+  DATA.products.forEach(p=>p[4].forEach(o=>{const st=DATA.stores[o[0]];if(!STORES[st]||st==="kifayah"||o[5]===0||!o[4]||eff(o)<=0)return;
+    const pct=o[3]&&o[2]>o[3]?Math.round((o[2]-o[3])/o[2]*100):0;
+    const lab=o[10]==="Free item"?"Free item":(o[10]||(pct>=25&&pct<=60?pct+"% off":""));if(!lab)return;
+    (by[st]=by[st]||[]).push({p,o,st,lab,pct,w:(o[10]==="Free item"?3:o[10]?2:1)})}));
+  Object.values(by).forEach(a=>a.sort((x,y)=>y.w-x.w||y.pct-x.pct));
+  const keys=Object.keys(by);$("offchips").innerHTML=[["all","All stores"],...keys.map(k=>[k,STORES[k][0]])].map(([k,n])=>`<button data-s="${k}" class="${OFS===k?"on":""}">${esc(n)}</button>`).join("");
+  const qw=($("offq").value||"").toLowerCase().split(/\s+/).filter(Boolean);let out=[];
+  if(qw.length){const hit=x=>{const t=(x.p[0]+" "+(x.p[1]||"")+" "+STORES[x.st][0]+" "+x.lab).toLowerCase();return qw.every(w=>t.includes(w))};
+    out=(OFS==="all"?keys.flatMap(k=>by[k]):(by[OFS]||[])).filter(hit).sort((a,b)=>b.w-a.w||b.pct-a.pct).slice(0,80)}
+  else if(OFS==="all"){for(let r=0;r<12;r++)keys.forEach(k=>{if(by[k][r])out.push(by[k][r])})}else out=(by[OFS]||[]).slice(0,40);
+  $("offgrid").innerHTML=out.map(x=>`<div class="of" style="--c:${STORES[x.st][3]}" data-q="${esc(x.p[0])}"><span class="tg">${esc(x.lab)}</span><span class="im" style="background-image:url('${esc(x.o[4])}')"></span><span class="sn">${esc(STORES[x.st][0])}</span><span class="nm">${esc(x.p[0])}</span><span class="pr">${rs(eff(x.o))}${x.o[3]?`<s>${rs(x.o[2])}</s>`:""}</span>${surl(x.o)?`<a class="src" href="${esc(surl(x.o))}" target="_blank" rel="noopener noreferrer">View on ${esc(STORES[x.st][0])} \u2197</a>`:""}</div>`).join("")||`<p class="ofn">${qw.length?"No offers match your search.":"No offers found in the current data."}</p>`;
+  $("offnote").textContent="Offers are taken from the stores' own listings (free items, promotions and big discounts). Tap an offer to compare its price in all stores."}
+$("offq").addEventListener("input",()=>offersRender());
+document.addEventListener("click",e=>{const c=e.target.closest("#offchips button");if(c){OFS=c.dataset.s;return offersRender()}
+  if(e.target.closest(".src"))return;const b=e.target.closest(".of");if(!b)return;showTab("cmp");const q=$("q");q.value=b.dataset.q;q.dispatchEvent(new Event("input",{bubbles:true}))});
 
 // ================= phone version helpers =================
 function updFilterBadge(){const n=(catList().length?1:0)+(Object.keys(STORES).every(k=>SEL.has(k))?0:1)+($("sort").value!=="stores"?1:0);$("fcount").textContent=n;$("fcount").hidden=!n}
@@ -743,7 +768,7 @@ $("accov").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")accClose()});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-$("tab-cmp").onclick=()=>showTab("cmp");$("tab-bsk").onclick=()=>showTab("bsk");
+$("tab-cmp").onclick=()=>showTab("cmp");$("tab-bsk").onclick=()=>showTab("bsk");$("tab-off").onclick=()=>showTab("off");
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hh",$("top").offsetHeight+"px")).observe($("top"));
 fetch("data/products.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{
   DATA=d;Object.keys(STORES).forEach(k=>{if(!d.stores.includes(k))delete STORES[k]});SEL.clear();Object.keys(STORES).forEach(k=>SEL.add(k));bannerRender();chips();
