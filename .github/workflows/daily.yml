@@ -2,8 +2,7 @@ name: Daily price update
 
 on:
   schedule:
-    - cron: '45 5 * * *'
-    - cron: '30 7 * * *'   # 22:00 UTC = 03:00 Karachi time, every day
+    - cron: '0 6 * * *'   # 06:00 UTC = 11:00 AM Karachi time, once a day
   workflow_dispatch:         # lets you run it by hand from the Actions tab
     inputs:
       quick_test:
