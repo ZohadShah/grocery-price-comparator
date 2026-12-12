@@ -273,9 +273,10 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   #tab-off{display:flex}#offpage:not([hidden]){display:block;padding:8px 10px 80px}body.tab-off .brn,body.tab-off .banner{display:none}.offs{display:block}
   .offs{margin:0 0 8px}.offs input{width:100%;box-sizing:border-box;border:2px solid #0F766E;border-radius:12px;padding:11px 14px;font:inherit;font-size:15px;background:#fff;color:#222}
   .ofc{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}.ofc button{flex:0 0 auto;border:1.5px solid #0F766E;background:#fff;color:#0F766E;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700}.ofc button.on{background:#0F766E;color:#fff}
-  .ofg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.of{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;font:inherit}.of .im{height:110px;border-radius:8px;background:#f4f7f7 center/contain no-repeat}.of .tg{position:absolute;top:6px;left:6px;background:#F2A33A;color:#3a2500;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}.of .sn{font-size:11px;font-weight:800;color:var(--c)}.of .nm{font-size:12px;line-height:1.25;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}.of .pr{font-weight:800;color:var(--deep);font-size:14px}.of .pr s{font-weight:400;color:#8a9;font-size:11px;margin-left:4px}
+  .ofg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.of{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px;text-align:left;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:3px;font:inherit}.of .im{height:110px;border-radius:8px;background:#f4f7f7 center/contain no-repeat}.of .tg{position:absolute;top:6px;left:6px;background:#F2A33A;color:#3a2500;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}.of .sn{font-size:11px;font-weight:800;color:var(--c)}.of .nm{font-size:12px;line-height:1.25;color:#222;overflow-wrap:anywhere}.of .pr{margin-top:auto;padding-top:2px;font-weight:800;color:var(--deep);font-size:14px}.of .pr s{font-weight:400;color:#8a9;font-size:11px;margin-left:4px}
   .of .src{margin-top:2px;font-size:12px;font-weight:700;color:#0F766E;text-decoration:none;border-top:1px solid var(--line);padding-top:5px}
   .ofn{font-size:11px;color:#5b6b6a;margin:10px 2px}
+  .brsum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#brn{display:none!important}.brdl{max-height:none;overflow:visible;padding-bottom:10px}.brl2{display:block;font-size:13px;font-weight:700;color:var(--deep);margin:8px 2px 0}.brl2 .cbi{width:100%;box-sizing:border-box;margin-top:3px;padding:11px 12px;border:1.5px solid #0F766E;border-radius:10px;font:inherit;font-size:15px;font-weight:400;background:#fff}.brdl .cbl{max-height:180px}.brs{display:block;margin:8px 2px 0;font-size:11px;color:#5b6b6a}
   .row{padding:9px;position:relative;cursor:default}.row .name{display:block;padding-right:42px;cursor:default}.row .name:hover{text-decoration:none}.row .meta{padding-right:42px}
   .exp{display:flex;align-items:center;justify-content:center;position:absolute;top:7px;right:7px;width:34px;height:34px;border-radius:50%;border:1.5px solid #0F766E;background:#E6F4F2;color:#0F766E;padding:0;cursor:pointer}.exp:active{background:#0F766E;color:#fff}
   .offers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -403,7 +404,7 @@ const STORES={
   kifayah:["Kifayah","https://www.facebook.com/kifayahsupermarket/",["kifayah_logo_v2.png"],"#7A3E9D"]};
 let DATA,view=[],shown=0,sel=-1,lastFocus=null;const SEL=new Set(Object.keys(STORES));
 const PHONE=()=>window.matchMedia("(max-width:700px)").matches;
-let CATSEL="",QTOP=null;const CATS=new Set(),OPEN={cat:false,store:false,sort:false};
+let CATSEL="",QTOP=null;const CATS=new Set(),OPEN={cat:false,store:false,sort:false,branch:false};
 const catList=()=>PHONE()?[...CATS]:(CATSEL?[CATSEL]:[]);
 // ---- search: exact words first (so "sela" finds Sela rice, not "Selanz"); typing a part of a word still works when no exact word exists
 const SYNS={sela:"sella",selah:"sella",dal:"daal",dhal:"daal",maash:"mash",maah:"mash",masur:"masoor",musoor:"masoor",mung:"moong",mong:"moong",channa:"chana",aata:"atta",ata:"atta",sabit:"whole",sabut:"whole",chaki:"chakki",jeera:"zeera",haldi:"turmeric"};
@@ -566,6 +567,8 @@ function brNames(sk,g){return BR.filter(b=>b.store===sk&&((BRPG[sk]||{})[g]||[])
 function brSummary(){const n=Object.keys(BRSEL).length;if(!n)return"Choose your branches";return Object.keys(STORES).filter(k=>BRSEL[k]).map(k=>{const b=BR.find(x=>x.id===BRSEL[k]);return STORES[k][0]+": "+b.name}).join(" · ")}
 function cbOpts(k,q){q=(q||"").trim().toLowerCase();const L=brList(k).filter(b=>!q||brLabel(b).toLowerCase().includes(q));
   return L.length?L.map(b=>`<div class="cbo${BRSEL[k]===b.id?" sel":""}" data-id="${b.id}">${esc(brLabel(b))}</div>`).join(""):'<div class="cbn">No branch found</div>'}
+function brFields(){return Object.keys(STORES).map(k=>{const L=brList(k);if(!L.length)return"";const c=L.find(b=>b.id===BRSEL[k])||L[0];
+    return `<label class="brl2">${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")}
 function brRender(){
   const el=$("brn");if(!el||!BR.length)return;const open=BROPEN;
   let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Select Branch</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
@@ -573,15 +576,15 @@ function brRender(){
     return `<label>${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")+
     '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah prices depend on the branch you select.</small><button class="brx" id="brdone">Done</button></div>'}
   el.innerHTML=h}
-let BROPEN=false;
+let BROPEN=false;const brOn=(t,f)=>{$("brn").addEventListener(t,f);$("fsheet").addEventListener(t,f)};
 $("brn").addEventListener("click",e=>{if(e.target.closest("#brbtn")||e.target.closest("#brdone")){BROPEN=!BROPEN;brRender()}});
-const cbClose=()=>document.querySelectorAll("#brn .cb.open").forEach(c=>{c.classList.remove("open");const i=c.querySelector("input"),k=c.dataset.k,b=BR.find(x=>x.id===BRSEL[k]);if(b)i.value=brLabel(b)});
-$("brn").addEventListener("focusin",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");document.querySelectorAll("#brn .cb.open").forEach(x=>{if(x!==c)x.classList.remove("open")});c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,"");c.classList.add("open");i.select()});
-$("brn").addEventListener("input",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,i.value);c.classList.add("open")});
-$("brn").addEventListener("keydown",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");if(e.key==="Escape"){cbClose();i.blur()}else if(e.key==="Enter"){const o=c.querySelector(".cbo");if(o)brPick(c.dataset.k,o.dataset.id)}});
-function brPick(k,id){BRSEL[k]=id;brSave();apply();brRender()}
-$("brn").addEventListener("pointerdown",e=>{const o=e.target.closest(".cbo");if(o){e.preventDefault();brPick(o.closest(".cb").dataset.k,o.dataset.id)}});
-$("brn").addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest("#brn .cb"))cbClose()},120));
+const cbClose=()=>document.querySelectorAll(".cb.open").forEach(c=>{c.classList.remove("open");const i=c.querySelector("input"),k=c.dataset.k,b=BR.find(x=>x.id===BRSEL[k]);if(b)i.value=brLabel(b)});
+brOn("focusin",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");document.querySelectorAll(".cb.open").forEach(x=>{if(x!==c)x.classList.remove("open")});c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,"");c.classList.add("open");i.select()});
+brOn("input",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");c.querySelector(".cbl").innerHTML=cbOpts(c.dataset.k,i.value);c.classList.add("open")});
+brOn("keydown",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.closest(".cb");if(e.key==="Escape"){cbClose();i.blur()}else if(e.key==="Enter"){const o=c.querySelector(".cbo");if(o)brPick(c.dataset.k,o.dataset.id)}});
+function brPick(k,id){BRSEL[k]=id;brSave();apply();brRender();if(!$("fsheet").hidden)fsheetRender()}
+brOn("pointerdown",e=>{const o=e.target.closest(".cbo");if(o){e.preventDefault();brPick(o.closest(".cb").dataset.k,o.dataset.id)}});
+brOn("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest(".cb"))cbClose()},120));
 fetch("branches.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{BR=j.branches||[];BRPG=j.price_groups||{};brLoad();brRender();if(DATA)apply()}).catch(()=>{});
 // ================= Grocery basket: total cost for each store =================
 let BASKET={},KEYMAP={},bView=[],bShown=0;const BPAGE=60;
@@ -697,6 +700,7 @@ function fsheetRender(){
   $("fsheet").innerHTML=`<div class="grab"></div><h4>Filters</h4>
    <div class="dd${OPEN.cat?" open":""}"><button class="ddh" data-dd="cat"><span><b>Category</b><em>${esc(catSum)}</em></span><i>⌄</i></button><div class="ddl"><label class="ck"><input type="checkbox" data-cat="" ${CATS.size?"":"checked"}><span>All categories</span></label>${cats.filter(c=>c.v).map(c=>`<label class="ck"><input type="checkbox" data-cat="${esc(c.v)}" ${CATS.has(c.v)?"checked":""}><span>${esc(c.t)}</span></label>`).join("")}</div></div>
    <div class="dd${OPEN.store?" open":""}"><button class="ddh" data-dd="store"><span><b>Stores</b><em>${esc(stSum)}</em></span><i>⌄</i></button><div class="ddl"><label class="ck"><input type="checkbox" data-k="*" ${allOn?"checked":""}><span>All stores</span></label>${Object.entries(STORES).map(([k,t])=>`<label class="ck"><input type="checkbox" data-k="${k}" ${SEL.has(k)?"checked":""}><span><i class="d" style="--c:${t[3]}"></i>${t[0]}</span></label>`).join("")}</div></div>
+   ${BR.length?`<div class="dd${OPEN.branch?" open":""}"><button class="ddh" data-dd="branch"><span><b>Select Branch</b><em class="brsum">${esc(brSummary())}</em></span><i>\u2304</i></button><div class="ddl brdl">${brFields()}<small class="brs">Type part of a branch name, then tap it. Kifayah prices depend on the branch you select.</small></div></div>`:""}
    <div class="dd${OPEN.sort?" open":""}"><button class="ddh" data-dd="sort"><span><b>Sort by</b><em>${esc((sorts.find(x=>x[0]===$("sort").value)||sorts[0])[1])}</em></span><i>⌄</i></button><div class="ddl">${sorts.map(([v,t])=>`<label class="ck"><input type="radio" name="srt" data-sort="${v}" ${$("sort").value===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
    <div class="fbtns"><button class="btn p1" id="fshow">Show ${view.length.toLocaleString()} products</button><button class="btn p2" id="freset">Reset filters</button></div>`;
 }
