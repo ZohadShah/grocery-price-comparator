@@ -339,7 +339,9 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 .mq:hover .mqt,.mq:focus-within .mqt,.mq:active .mqt{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.mqt{animation:none}.banner>div{overflow-x:auto}.mqg[aria-hidden]{display:none}}
 .lg img{padding:2px 4px}
-</style>
+.ofb{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:0 2px;flex-wrap:wrap}.ofb label{display:flex;align-items:center;gap:8px;font-weight:700;color:#0b6b66;font-size:14px}.ofb select{font:inherit;font-weight:600;color:#0b4f4b;background:#fff;border:2px solid #0b8a84;border-radius:12px;padding:8px 10px;min-width:150px}.ofb select:disabled{opacity:.55}.ofb .hint{font-size:12px;color:#5b7a78}.ofb button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:2px solid #0b8a84;border-radius:14px;padding:9px 12px;color:#0b4f4b}.ofb button b{color:#0b6b66;font-size:14px}.ofb button span{flex:1;font-size:13px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.obs-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}.obs{position:fixed;left:0;right:0;bottom:0;z-index:91;background:#fff;border-radius:22px 22px 0 0;padding:18px 18px 22px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}.obs h3{margin:0 0 12px;color:#0b6b66;font-size:20px}.obs label{display:block;font-weight:700;color:#0b4f4b;margin:0 0 12px;font-size:14px}.obs select{display:block;width:100%;margin-top:4px;font:inherit;font-weight:600;padding:10px;border:2px solid #0b8a84;border-radius:12px;background:#fff}.obs #obsdone{width:100%;border:0;background:#0b8a84;color:#fff;font-weight:700;font-size:16px;padding:13px;border-radius:14px;margin-top:4px;display:block;text-align:center}.disc{margin:14px 6px 90px;font-size:12px;line-height:1.5;color:#4d6b69;text-align:center}.shopby{display:flex;align-items:center;gap:6px;padding:8px 14px 2px;max-width:1700px;margin:auto}.shopby span{font-weight:700;color:#0b6b66;font-size:13px;margin-right:0;white-space:nowrap;flex:0 0 auto}.shopby button{flex:0 0 auto;font:inherit;font-weight:700;font-size:13px;border:1.5px solid #0F766E;background:#fff;color:#0F766E;border-radius:999px;padding:7px 11px;white-space:nowrap}.shopby button.on{background:#0F766E;color:#fff}.shopby #findstore{margin-left:auto;border-style:dashed}body.tab-bsk .shopby{display:none}
+@media(max-width:700px){#top>.shopby{order:1;padding:8px 2px 0;gap:5px;width:100%;box-sizing:border-box}}
+.fs-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90}.fs{position:fixed;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;z-index:91;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px 22px;box-shadow:0 -6px 24px rgba(0,0,0,.2);max-width:640px;margin:auto}.fs h3{margin:0 0 10px;color:#0b6b66;font-size:20px}.fs input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:2px solid #0b8a84;border-radius:12px;margin-bottom:10px}.fs .fsh{font-weight:800;color:#0b6b66;margin:12px 0 4px}.fs .fsr{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e1eeec}.fs .fsr b{display:block;color:#0b4f4b}.fs .fsr small{color:#5b7a78}.fs .fsr a{margin-left:auto;flex:0 0 auto;font-weight:700;color:#0F766E;text-decoration:none;white-space:nowrap}.fs .fsx{width:100%;margin-top:12px;border:0;background:#0b8a84;color:#fff;font:inherit;font-weight:700;padding:12px;border-radius:14px}</style>
 </head>
 <body>
 <div id="top">
@@ -350,6 +352,7 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
   <button class="clear" id="install" hidden style="margin-top:6px;background:var(--green)">Install this app on your phone</button>
 </header>
 <nav class="banner" aria-label="Stores compared"><div id="banner"></div></nav>
+<div id="shopby" class="shopby" role="group" aria-label="Shop by"><span>Shop by</span><button type="button" data-m="delivery">Home delivery</button><button type="button" data-m="store">In-store</button><button type="button" id="findstore" hidden>Find store</button></div>
 <div class="brn" id="brn"></div>
 <div class="tabs" role="tablist"><button class="tab on" id="tab-cmp" role="tab" aria-selected="true"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lf">Price comparison</span><span class="ls">Compare</span></button><button class="tab" id="tab-bsk" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h3l2.4 11h9.2L20 8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="lf">Grocery basket</span><span class="ls">Basket</span> <span class="badge" id="bcount">0</span></button><button class="tab" id="tab-off" role="tab" aria-selected="false"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg><span class="lf">Store offers</span><span class="ls">Offers</span></button><button class="tab" id="tab-acc" aria-haspopup="dialog" aria-label="Account"><svg class="ti" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6 8-6s7 1.5 8 6"/></svg><span>Account</span></button></div>
 <div id="cmpTools">
@@ -371,10 +374,10 @@ table.bt{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
 </div>
 </div>
 <div class="wrap">
-  <div id="listcol"><div id="list"></div><button class="more" id="more" hidden>Show more</button></div>
+  <div id="listcol"><div id="list"></div><button class="more" id="more" hidden>Show more</button><p class="disc" id="disc"></p></div>
   <aside id="panel" aria-live="polite"><p class="hint">Click a product to see a large picture and the price in every store.</p></aside>
 </div>
-<section id="offpage" hidden><div class="offs"><input id="offq" type="search" placeholder="Search offers" aria-label="Search offers" autocomplete="off"></div><div id="offchips" class="ofc"></div><div id="offgrid" class="ofg"></div><p id="offnote" class="ofn"></p></section>
+<section id="offpage" hidden><div class="offs"><input id="offq" type="search" placeholder="Search offers" aria-label="Search offers" autocomplete="off"></div><div id="offchips" class="ofc"></div><div id="offbr" class="ofb"></div><div id="offgrid" class="ofg"></div><p id="offnote" class="ofn"></p></section>
 <section id="basket" hidden>
   <div id="pick">
     <h2 class="bh"><span>1. Choose your products</span><button class="clear done" id="pdone">Done</button></h2>
@@ -511,7 +514,7 @@ function sumText(st){
 function sumShort(st){if(st.n<5||st.rows.length<2)return "";const c=[...st.rows].sort((a,b)=>b.cheap-a.cheap)[0],d=[...st.rows].sort((a,b)=>b.above-a.above)[0];
   return `<b class="g">${esc(c.name)}</b> cheapest most often (${c.cheap}%) · <b class="r">${esc(d.name)}</b> dearest, +${d.above.toFixed(0)}%`}
 function overall(){
-  const BP=Object.keys(BRPG).length?DATA.products.map(p=>[p[0],p[1],p[2],p[3],p[4].filter(x=>offOK(p,x)),p[5],p[6]]):DATA.products;
+  const BP=Object.keys(BRPG).length?DATA.products.map(p=>[p[0],p[1],p[2],p[3],p[4].filter(x=>offOK(p,x)).map(brAdj),p[5],p[6]]):DATA.products;
   const st=stats(BP);if(st.n<5)return;
   const by={};BP.forEach(p=>(by[p[3]]=by[p[3]]||[]).push(p));
   const cats=Object.entries(by).map(([k,v])=>[k,stats(v)]).filter(([,s])=>s.n>=20&&s.rows.length>1)
@@ -522,7 +525,7 @@ function overall(){
 function apply(){
   const S_=searcher($("q").value),q=S_.toks,s=$("sort").value,cl=catList(),c=cl.length===1?cl[0]:"";
   const all=DATA.stores.every(k=>SEL.has(k))&&!Object.keys(BRPG).length;
-  const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]])&&offOK(p,x));return o.length?[p[0],p[1],p[2],p[3],o,p[5],p[6]]:null}).filter(Boolean);
+  const pool=all?DATA.products:DATA.products.map(p=>{const o=p[4].filter(x=>SEL.has(DATA.stores[x[0]])&&offOK(p,x)).map(brAdj);return o.length?[p[0],p[1],p[2],p[3],o,p[5],p[6]]:null}).filter(Boolean);
   const cnt=p=>p[4].filter(o=>eff(o)>0).length;
   const okN=()=>true;
   const inTi=p=>S_.pre.every(r=>r.test(norm(p[0].toLowerCase())))?1:0;
@@ -551,16 +554,27 @@ function bannerRender(){const tiles=Object.entries(STORES).map(([k,t])=>
   $("banner").innerHTML=`<div class="mq"><div class="mqt"><div class="mqg">${tiles}</div><div class="mqg" aria-hidden="true">${tiles}</div><div class="mqg" aria-hidden="true">${tiles}</div></div></div>`}
 bannerRender();
 // ================= Branches (per-store dropdown, saved on this device) =================
+const DISC_D="Prices are online prices. In-store prices may differ slightly (Bin Hashim\u2019s are the same). Kifayah prices are in-store prices.";
+const brNote=()=>MODE==="store"?"Type part of an outlet name to find it, then tap it. Prices are the online prices of each store; in-store prices may differ slightly (Bin Hashim\u2019s are the same) and stock at an outlet can vary. Kifayah prices are in-store prices and depend on the outlet you select.":"Type part of a branch name, then tap it. Products and offers shown are those of the selected delivery branch. Prices are the same in all branches of a store. "+DISC_D+" Kifayah prices depend on the branch you select.";
+const discText=()=>MODE==="store"?"Prices are online prices. In-store prices may differ slightly (Bin Hashim\u2019s are the same) and stock at your outlet can vary. Kifayah prices are in-store prices.":DISC_D;
+const offNote=()=>"Offers are taken from the stores\u2019 own listings"+(MODE==="store"?" and the Kifayah in-store offers":" for the branches you chose")+" (free items, promotions and big discounts). Tap an offer to compare its price in all stores. "+(MODE==="store"?"In-store prices may differ slightly (Bin Hashim\u2019s are the same).":"Prices are online prices; in-store prices may differ slightly (Bin Hashim\u2019s are the same).");
 let BR=[],BRSEL={},BRPG={};
+let MODE="delivery";try{MODE=localStorage.getItem("mode-v1")==="store"?"store":"delivery"}catch(e){}
+const brKey=m=>m==="store"?"branch-v1":"branchd-v1";
 const brLabel=b=>b.name+", "+b.city;
-function brSave(){try{localStorage.setItem("branch-v1",JSON.stringify(BRSEL))}catch(e){}}
-const brList=k=>BR.filter(b=>b.store===k).sort((x,y)=>x.name.localeCompare(y.name,"en",{sensitivity:"base"}));
+function brSave(){try{localStorage.setItem(brKey(MODE),JSON.stringify(BRSEL));if(BRSEL.kifayah){const o=brKey(MODE==="store"?"delivery":"store");const x=JSON.parse(localStorage.getItem(o)||"{}")||{};x.kifayah=BRSEL.kifayah;localStorage.setItem(o,JSON.stringify(x))}}catch(e){}}
+const brList=k=>BR.filter(b=>b.store===k&&(!b.kind||b.kind===MODE)).sort((x,y)=>x.name.localeCompare(y.name,"en",{sensitivity:"base"}));
 // one branch per store (single choice); the first branch of the alphabetical list is used until the user picks another
-function brLoad(){try{BRSEL=JSON.parse(localStorage.getItem("branch-v1")||"{}")||{}}catch(e){BRSEL={}}
-  Object.keys(STORES).forEach(k=>{const L=brList(k);if(!L.length){delete BRSEL[k];return}if(!L.some(b=>b.id===BRSEL[k]))BRSEL[k]=L[0].id})}
+function brLoad(){try{BRSEL=JSON.parse(localStorage.getItem(brKey(MODE))||"{}")||{}}catch(e){BRSEL={}}
+  if(!BRSEL.kifayah){try{const o=JSON.parse(localStorage.getItem(brKey(MODE==="store"?"delivery":"store"))||"{}")||{};if(o.kifayah)BRSEL.kifayah=o.kifayah}catch(e){}}
+  Object.keys(STORES).forEach(k=>{const L=brList(k);if(!L.length){delete BRSEL[k];return}if(!L.some(b=>b.id===BRSEL[k]))BRSEL[k]=(L.find(b=>b.main)||L[0]).id})}
 // Some stores have price lists that differ by branch (offer o[9] = list "A"/"B"). With a branch chosen, only that branch's list is used;
 // with none chosen, list A is shown (list B only for products that have no A price).
-function offOK(p,o){const g=o[9];if(!g)return true;const sk=DATA.stores[o[0]],pg=BRPG[sk];if(!pg)return true;const c=BRSEL[sk];
+const brNum=sk=>{if(MODE!=="delivery")return 0;const c=BRSEL[sk];const m=c&&/-(\d+)$/.exec(c);return m?+m[1]:0};
+const brBad=o=>{const x=o[11];if(!x||typeof x!=="object")return 0;const n=brNum(DATA.stores[o[0]]);if(!n)return 0;if(x.b&&!x.b.includes(n))return 1;return 0};
+const brOos=o=>{const x=o[11];if(!x||typeof x!=="object")return 0;const n=brNum(DATA.stores[o[0]]);return n&&x.x&&x.x.includes(n)?1:0};
+const brAdj=o=>brOos(o)?[o[0],o[1],o[2],o[3],o[4],0,...o.slice(6)]:o;
+function offOK(p,o){if(brBad(o))return false;const g=o[9];if(!g)return true;const sk=DATA.stores[o[0]],pg=BRPG[sk];if(!pg)return true;const c=BRSEL[sk];
   if(c)return !!(pg[g]&&pg[g].includes(c));
   return g==="A"||!p[4].some(x=>x[0]===o[0]&&x[9]==="A")}
 function brNames(sk,g){return BR.filter(b=>b.store===sk&&((BRPG[sk]||{})[g]||[]).includes(b.id)).map(b=>b.name)}
@@ -574,7 +588,7 @@ function brRender(){
   let h=`<button class="brb" id="brbtn" aria-expanded="${open}"><span><em>Select Branch</em><b>${esc(brSummary())}</b></span><i>${open?"\u2303":"\u2304"}</i></button>`;
   if(open){h+='<div class="brp">'+Object.keys(STORES).map(k=>{const L=brList(k);if(!L.length)return"";const c=L.find(b=>b.id===BRSEL[k])||L[0];
     return `<label>${esc(STORES[k][0])}<div class="cb" data-k="${k}"><input class="cbi" data-brs="${k}" value="${esc(brLabel(c))}" placeholder="Type to search, e.g. Gulshan" autocomplete="off" aria-label="${esc(STORES[k][0])} branch"><div class="cbl">${cbOpts(k,"")}</div></div></label>`}).join("")+
-    '<small>Type part of a branch name to find it, then tap it. Prices shown are each store\u2019s current prices and apply to all its branches. Kifayah prices depend on the branch you select.</small><button class="brx" id="brdone">Done</button></div>'}
+    '<small>'+brNote()+'</small><button class="brx" id="brdone">Done</button></div>'}
   el.innerHTML=h}
 let BROPEN=false;const brOn=(t,f)=>{$("brn").addEventListener(t,f);$("fsheet").addEventListener(t,f)};
 $("brn").addEventListener("click",e=>{if(e.target.closest("#brbtn")||e.target.closest("#brdone")){BROPEN=!BROPEN;brRender()}});
@@ -585,7 +599,19 @@ brOn("keydown",e=>{const i=e.target.closest(".cbi");if(!i)return;const c=i.close
 function brPick(k,id){BRSEL[k]=id;brSave();apply();brRender();if(!$("fsheet").hidden)fsheetRender()}
 brOn("pointerdown",e=>{const o=e.target.closest(".cbo");if(o){e.preventDefault();brPick(o.closest(".cb").dataset.k,o.dataset.id)}});
 brOn("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest(".cb"))cbClose()},120));
-fetch("branches.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{BR=j.branches||[];BRPG=j.price_groups||{};brLoad();brRender();if(DATA)apply()}).catch(()=>{});
+fetch("branches.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{BR=j.branches||[];BRPG=j.price_groups||{};brLoad();brRender();modeUI();if(DATA)apply()}).catch(()=>{});
+
+// ================= Shop by: Home delivery / In-store =================
+function modeUI(){document.querySelectorAll("#shopby button[data-m]").forEach(b=>{b.classList.toggle("on",b.dataset.m===MODE);b.setAttribute("aria-pressed",b.dataset.m===MODE)});$("findstore").hidden=MODE!=="store";$("disc").textContent=discText()}
+function setMode(m){if(m===MODE)return;MODE=m;try{localStorage.setItem("mode-v1",m)}catch(e){}brLoad();brRender();modeUI();if(!$("fsheet").hidden)fsheetRender();if(DATA)apply();if(!$("offpage").hidden)offersRender()}
+$("shopby").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m)setMode(b.dataset.m);else if(b.id==="findstore")fsOpen()});
+function fsList(q){q=(q||"").toLowerCase().trim();const out=[];Object.keys(STORES).forEach(k=>{const L=brList(k).filter(b=>!q||(STORES[k][0]+" "+b.name+" "+b.address).toLowerCase().includes(q));if(!L.length)return;
+  out.push('<div class="fsh">'+esc(STORES[k][0])+'</div>'+L.map(b=>`<div class="fsr"><div><b>${esc(b.name)}</b><small>${esc(b.address||b.city)}</small></div><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORES[k][0]+" "+b.name+" "+b.city+" "+(b.address||""))}" target="_blank" rel="noopener noreferrer">Directions \u2197</a></div>`).join(""))});
+  return out.join("")||'<p>No store found.</p>'}
+function fsOpen(){fsClose();const d=document.createElement("div");d.id="fsroot";d.innerHTML='<div class="fs-bg" id="fsbg"></div><div class="fs" role="dialog" aria-label="Find a store"><h3>Find a store</h3><input id="fsq" type="search" placeholder="Search by store or area, e.g. Clifton" autocomplete="off"><div id="fsl">'+fsList("")+'</div><button class="fsx" id="fsx" type="button">Close</button></div>';document.body.appendChild(d)}
+function fsClose(){const d=$("fsroot");if(d)d.remove()}
+document.addEventListener("input",e=>{if(e.target.id==="fsq")$("fsl").innerHTML=fsList(e.target.value)});
+document.addEventListener("click",e=>{if(e.target.id==="fsbg"||e.target.id==="fsx")fsClose()});
 // ================= Grocery basket: total cost for each store =================
 let BASKET={},KEYMAP={},bView=[],bShown=0;const BPAGE=60;
 const pkey=p=>p[6];
@@ -659,21 +685,32 @@ function showTab(t){const b=t==="bsk",o=t==="off",h=b||o;$("tab-cmp").classList.
   document.body.classList.toggle("tab-bsk",b);document.body.classList.toggle("tab-off",o);document.body.classList.remove("addmode");closeSheet();closePanel();
   $("apptitle").textContent=b?"Grocery basket":o?"Store offers":"Sasti Shopping";
   if(b&&DATA){pkRender();renderBasket()}if(o)offersRender();window.scrollTo(0,0);setChip()}
-let OFS="all";
+let OFS="all",OFB={};try{OFB=JSON.parse(localStorage.getItem("offbr-v1")||"{}")||{}}catch(e){}
+const offBrNum=sk=>{if(MODE!=="delivery")return 0;const m=/-(\d+)$/.exec(OFB[sk]||"");return m?+m[1]:0};
+const offBrStores=()=>MODE!=="delivery"?[]:Object.keys(STORES).filter(k=>k!=="kifayah"&&brList(k).filter(b=>/-(\d+)$/.test(b.id)).length>1);
+function offBrSummary(){const p=offBrStores().map(k=>{const b=BR.find(x=>x.id===OFB[k]);return STORES[k][0]+": "+(b?b.name:"All")});return p.join(" \u00b7 ")}
+function offBrRender(){if(MODE!=="delivery"){$("offbr").innerHTML="";return}$("offbr").innerHTML='<button type="button" id="offbrbtn"><b>Branch</b><span>'+esc(offBrSummary())+'</span><i>\u25be</i></button>'}
+function offBrSheet(){let h='<div class="obs-bg" id="obsbg"></div><div class="obs" role="dialog" aria-label="Offer branches"><h3>Branch for offers</h3>';
+  offBrStores().forEach(k=>{h+='<label>'+esc(STORES[k][0])+'<select data-s="'+k+'"><option value="">All branches</option>'+brList(k).filter(b=>/-(\d+)$/.test(b.id)).map(b=>`<option value="${esc(b.id)}"${OFB[k]===b.id?" selected":""}>${esc(b.name)}</option>`).join("")+'</select></label>'});
+  h+='<button type="button" id="obsdone">Show offers</button></div>';const d=document.createElement("div");d.id="obsroot";d.innerHTML=h;document.body.appendChild(d)}
+function offBrClose(){const d=$("obsroot");if(d)d.remove()}
 function offersRender(){if(!DATA)return;const by={};
-  DATA.products.forEach(p=>p[4].forEach(o=>{const st=DATA.stores[o[0]];if(!STORES[st]||st==="kifayah"||o[5]===0||!o[4]||eff(o)<=0)return;
+  DATA.products.forEach(p=>p[4].forEach(o=>{const st=DATA.stores[o[0]];if(!STORES[st]||(st==="kifayah"&&(MODE!=="store"||!offOK(p,o)))||o[5]===0||!o[4]||eff(o)<=0)return;
     const pct=o[3]&&o[2]>o[3]?Math.round((o[2]-o[3])/o[2]*100):0;
-    const lab=o[10]==="Free item"?"Free item":(o[10]||(pct>=25&&pct<=60?pct+"% off":""));if(!lab)return;
+    const lab=o[10]==="Free item"?"Free item":(o[10]||(pct>=(st==="kifayah"?10:25)&&pct<=60?pct+"% off":""));if(!lab)return;{const x=o[11],n=offBrNum(st);if(n&&x&&typeof x==='object'){if(x.b&&!x.b.includes(n)||x.x&&x.x.includes(n)||x.f&&!x.f.includes(n))return}}
     (by[st]=by[st]||[]).push({p,o,st,lab,pct,w:(o[10]==="Free item"?3:o[10]?2:1)})}));
   Object.values(by).forEach(a=>a.sort((x,y)=>y.w-x.w||y.pct-x.pct));
   const keys=Object.keys(by);$("offchips").innerHTML=[["all","All stores"],...keys.map(k=>[k,STORES[k][0]])].map(([k,n])=>`<button data-s="${k}" class="${OFS===k?"on":""}">${esc(n)}</button>`).join("");
+  offBrRender();
   const qw=($("offq").value||"").toLowerCase().split(/\s+/).filter(Boolean);let out=[];
   if(qw.length){const hit=x=>{const t=(x.p[0]+" "+(x.p[1]||"")+" "+STORES[x.st][0]+" "+x.lab).toLowerCase();return qw.every(w=>t.includes(w))};
     out=(OFS==="all"?keys.flatMap(k=>by[k]):(by[OFS]||[])).filter(hit).sort((a,b)=>b.w-a.w||b.pct-a.pct).slice(0,80)}
   else if(OFS==="all"){for(let r=0;r<12;r++)keys.forEach(k=>{if(by[k][r])out.push(by[k][r])})}else out=(by[OFS]||[]).slice(0,40);
   $("offgrid").innerHTML=out.map(x=>`<div class="of" style="--c:${STORES[x.st][3]}" data-q="${esc(x.p[0])}"><span class="tg">${esc(x.lab)}</span><span class="im" style="background-image:url('${esc(x.o[4])}')"></span><span class="sn">${esc(STORES[x.st][0])}</span><span class="nm">${esc(x.p[0])}</span><span class="pr">${rs(eff(x.o))}${x.o[3]?`<s>${rs(x.o[2])}</s>`:""}</span>${surl(x.o)?`<a class="src" href="${esc(surl(x.o))}" target="_blank" rel="noopener noreferrer">View on ${esc(STORES[x.st][0])} \u2197</a>`:""}</div>`).join("")||`<p class="ofn">${qw.length?"No offers match your search.":"No offers found in the current data."}</p>`;
-  $("offnote").textContent="Offers are taken from the stores' own listings (free items, promotions and big discounts). Tap an offer to compare its price in all stores."}
+  $("offnote").textContent=offNote()}
 $("offq").addEventListener("input",()=>offersRender());
+document.addEventListener("change",e=>{const t=e.target;if(t.closest&&t.closest(".obs")&&t.dataset.s!==undefined){OFB[t.dataset.s]=t.value;try{localStorage.setItem("offbr-v1",JSON.stringify(OFB))}catch(_){}}});
+document.addEventListener("click",e=>{if(e.target.closest("#offbrbtn"))return offBrSheet();if(e.target.id==="obsbg"||e.target.id==="obsdone"){offBrClose();offersRender()}});
 document.addEventListener("click",e=>{const c=e.target.closest("#offchips button");if(c){OFS=c.dataset.s;return offersRender()}
   if(e.target.closest(".src"))return;const b=e.target.closest(".of");if(!b)return;showTab("cmp");const q=$("q");q.value=b.dataset.q;q.dispatchEvent(new Event("input",{bubbles:true}))});
 
@@ -700,7 +737,7 @@ function fsheetRender(){
   $("fsheet").innerHTML=`<div class="grab"></div><h4>Filters</h4>
    <div class="dd${OPEN.cat?" open":""}"><button class="ddh" data-dd="cat"><span><b>Category</b><em>${esc(catSum)}</em></span><i>⌄</i></button><div class="ddl"><label class="ck"><input type="checkbox" data-cat="" ${CATS.size?"":"checked"}><span>All categories</span></label>${cats.filter(c=>c.v).map(c=>`<label class="ck"><input type="checkbox" data-cat="${esc(c.v)}" ${CATS.has(c.v)?"checked":""}><span>${esc(c.t)}</span></label>`).join("")}</div></div>
    <div class="dd${OPEN.store?" open":""}"><button class="ddh" data-dd="store"><span><b>Stores</b><em>${esc(stSum)}</em></span><i>⌄</i></button><div class="ddl"><label class="ck"><input type="checkbox" data-k="*" ${allOn?"checked":""}><span>All stores</span></label>${Object.entries(STORES).map(([k,t])=>`<label class="ck"><input type="checkbox" data-k="${k}" ${SEL.has(k)?"checked":""}><span><i class="d" style="--c:${t[3]}"></i>${t[0]}</span></label>`).join("")}</div></div>
-   ${BR.length?`<div class="dd${OPEN.branch?" open":""}"><button class="ddh" data-dd="branch"><span><b>Select Branch</b><em class="brsum">${esc(brSummary())}</em></span><i>\u2304</i></button><div class="ddl brdl">${brFields()}<small class="brs">Type part of a branch name, then tap it. Kifayah prices depend on the branch you select.</small></div></div>`:""}
+   ${BR.length?`<div class="dd${OPEN.branch?" open":""}"><button class="ddh" data-dd="branch"><span><b>Select Branch</b><em class="brsum">${esc(brSummary())}</em></span><i>\u2304</i></button><div class="ddl brdl">${brFields()}<small class="brs">${esc(brNote())}</small></div></div>`:""}
    <div class="dd${OPEN.sort?" open":""}"><button class="ddh" data-dd="sort"><span><b>Sort by</b><em>${esc((sorts.find(x=>x[0]===$("sort").value)||sorts[0])[1])}</em></span><i>⌄</i></button><div class="ddl">${sorts.map(([v,t])=>`<label class="ck"><input type="radio" name="srt" data-sort="${v}" ${$("sort").value===v?"checked":""}><span>${t}</span></label>`).join("")}</div></div>
    <div class="fbtns"><button class="btn p1" id="fshow">Show ${view.length.toLocaleString()} products</button><button class="btn p2" id="freset">Reset filters</button></div>`;
 }

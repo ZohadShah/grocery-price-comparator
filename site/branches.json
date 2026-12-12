@@ -6,203 +6,232 @@
    "store": "imtiaz",
    "name": "Bahadurabad",
    "city": "Karachi",
-   "address": "Z-469, Commercial Area, Street 11, BYJCHS (Choti Market)"
+   "address": "Z-469, Commercial Area, Street 11, BYJCHS (Choti Market)",
+   "kind": "store"
   },
   {
    "id": "imtiaz-02",
    "store": "imtiaz",
    "name": "Awami Markaz",
    "city": "Karachi",
-   "address": "EOBI House, Main Shahrah-e-Faisal"
+   "address": "EOBI House, Main Shahrah-e-Faisal",
+   "kind": "store"
   },
   {
    "id": "imtiaz-03",
    "store": "imtiaz",
    "name": "DHA / KPT Interchange",
    "city": "Karachi",
-   "address": "Opp. Defence View, Main Korangi Road"
+   "address": "Opp. Defence View, Main Korangi Road",
+   "kind": "store"
   },
   {
    "id": "imtiaz-04",
    "store": "imtiaz",
    "name": "Nazimabad",
    "city": "Karachi",
-   "address": "14/17 Block 4-F, Nazimabad No. 4, near A.O Clinic"
+   "address": "14/17 Block 4-F, Nazimabad No. 4, near A.O Clinic",
+   "kind": "store"
   },
   {
    "id": "imtiaz-05",
    "store": "imtiaz",
    "name": "Malir Cantt",
    "city": "Karachi",
-   "address": "Cantt Bazar, Malir Cantonment"
+   "address": "Cantt Bazar, Malir Cantonment",
+   "kind": "store"
   },
   {
    "id": "imtiaz-06",
    "store": "imtiaz",
    "name": "Clifton",
    "city": "Karachi",
-   "address": "Ground Floor, Plot CA-2, Sea Castle Apartment, Block 4"
+   "address": "Ground Floor, Plot CA-2, Sea Castle Apartment, Block 4",
+   "kind": "store"
   },
   {
    "id": "imtiaz-07",
    "store": "imtiaz",
    "name": "Gulshan-e-Iqbal (hypermarket)",
    "city": "Karachi",
-   "address": "Main Rashid Minhas Road, opp. Moti Mahal, Block 2"
+   "address": "Main Rashid Minhas Road, opp. Moti Mahal, Block 2",
+   "kind": "store"
   },
   {
    "id": "imtiaz-08",
    "store": "imtiaz",
    "name": "PECHS / Tariq Road",
    "city": "Karachi",
-   "address": "Near Rabi Centre, Tariq Road"
+   "address": "Near Rabi Centre, Tariq Road",
+   "kind": "store"
   },
   {
    "id": "imtiaz-09",
    "store": "imtiaz",
    "name": "Sharafabad",
    "city": "Karachi",
-   "address": "Address not confirmed"
+   "address": "Address not confirmed",
+   "kind": "store"
   },
   {
    "id": "imtiaz-10",
    "store": "imtiaz",
    "name": "Gulshan-e-Iqbal (Xpress)",
    "city": "Karachi",
-   "address": "CP & Berar Society"
+   "address": "CP & Berar Society",
+   "kind": "store"
   },
   {
    "id": "chaseup-11",
    "store": "chaseup",
    "name": "Shaheed-e-Millat Road",
    "city": "Karachi",
-   "address": "Shahnaz Arcade, Plot 158, BYJCHS"
+   "address": "Shahnaz Arcade, Plot 158, BYJCHS",
+   "kind": "store"
   },
   {
    "id": "chaseup-12",
    "store": "chaseup",
    "name": "NIPA Chowrangi",
    "city": "Karachi",
-   "address": "Al Amin Tower, Main University Road, Block 10"
+   "address": "Al Amin Tower, Main University Road, Block 10",
+   "kind": "store"
   },
   {
    "id": "chaseup-13",
    "store": "chaseup",
    "name": "Hassan Square",
    "city": "Karachi",
-   "address": "HMH Square, Sir Shah Muhammad Suleman Road"
+   "address": "HMH Square, Sir Shah Muhammad Suleman Road",
+   "kind": "store"
   },
   {
    "id": "chaseup-14",
    "store": "chaseup",
    "name": "Sea View",
    "city": "Karachi",
-   "address": "Chapal Ocean Centre, Marine Promenade, Block 3"
+   "address": "Chapal Ocean Centre, Marine Promenade, Block 3",
+   "kind": "store"
   },
   {
    "id": "chaseup-15",
    "store": "chaseup",
    "name": "North Nazimabad",
    "city": "Karachi",
-   "address": "Plot D-1, Saifee Road, near Saifee Hospital, Block F"
+   "address": "Plot D-1, Saifee Road, near Saifee Hospital, Block F",
+   "kind": "store"
   },
   {
    "id": "chaseup-16",
    "store": "chaseup",
    "name": "Gulshan-e-Iqbal Block 3",
    "city": "Karachi",
-   "address": "Block 3, Gulshan-e-Iqbal"
+   "address": "Block 3, Gulshan-e-Iqbal",
+   "kind": "store"
   },
   {
    "id": "chaseup-17",
    "store": "chaseup",
    "name": "Johar (flagship)",
    "city": "Karachi",
-   "address": "Muneer Mega Mall / The Mega Mall & Residency, Block 18"
+   "address": "Muneer Mega Mall / The Mega Mall & Residency, Block 18",
+   "kind": "store"
   },
   {
    "id": "chaseup-18",
    "store": "chaseup",
    "name": "Hyderi",
    "city": "Karachi",
-   "address": "Hyderi (address not confirmed)"
+   "address": "Hyderi (address not confirmed)",
+   "kind": "store"
   },
   {
    "id": "chaseup-19",
    "store": "chaseup",
    "name": "Jinnah Avenue",
    "city": "Karachi",
-   "address": "Near Saima Jinnah Icon Mall, Moinabad"
+   "address": "Near Saima Jinnah Icon Mall, Moinabad",
+   "kind": "store"
   },
   {
    "id": "chaseup-20",
    "store": "chaseup",
    "name": "Gulshan-e-Hadeed (Mini)",
    "city": "Karachi",
-   "address": "Phase 2 Extension"
+   "address": "Phase 2 Extension",
+   "kind": "store"
   },
   {
    "id": "binhashim-21",
    "store": "binhashim",
    "name": "Gulistan-e-Johar (Jauhar)",
    "city": "Karachi",
-   "address": "Plot SB 8 & SB 9, Block 11, near Munawar Chowrangi"
+   "address": "Plot SB 8 & SB 9, Block 11, near Munawar Chowrangi",
+   "kind": "store"
   },
   {
    "id": "binhashim-22",
    "store": "binhashim",
    "name": "Safoora Chowk",
    "city": "Karachi",
-   "address": "Plot SB-18 & 19, Main University Road, Block 7"
+   "address": "Plot SB-18 & 19, Main University Road, Block 7",
+   "kind": "store"
   },
   {
    "id": "binhashim-23",
    "store": "binhashim",
    "name": "F.B. Area",
    "city": "Karachi",
-   "address": "Plot C-6 & C-7, Shahrah-e-Pakistan, Block 13"
+   "address": "Plot C-6 & C-7, Shahrah-e-Pakistan, Block 13",
+   "kind": "store"
   },
   {
    "id": "binhashim-24",
    "store": "binhashim",
    "name": "Gulshan-e-Maymar",
    "city": "Karachi",
-   "address": "Plot SB-15 & 16, Al Ghafoor Tower, Sector Z-II"
+   "address": "Plot SB-15 & 16, Al Ghafoor Tower, Sector Z-II",
+   "kind": "store"
   },
   {
    "id": "spar-25",
    "store": "spar",
    "name": "Sharfabad",
    "city": "Karachi",
-   "address": "MS Tower, Alamgir Road"
+   "address": "MS Tower, Alamgir Road",
+   "kind": "store"
   },
   {
    "id": "spar-26",
    "store": "spar",
    "name": "KDA (M. Ali Society)",
    "city": "Karachi",
-   "address": "Saima Twin Tower, Miran Shah Road"
+   "address": "Saima Twin Tower, Miran Shah Road",
+   "kind": "store"
   },
   {
    "id": "spar-27",
    "store": "spar",
    "name": "DHA Phase VIII",
    "city": "Karachi",
-   "address": "9-C, Lane 4, Zulfiqar & Al Murtuza commercial area"
+   "address": "9-C, Lane 4, Zulfiqar & Al Murtuza commercial area",
+   "kind": "store"
   },
   {
    "id": "spar-28",
    "store": "spar",
    "name": "DHA Phase I",
    "city": "Karachi",
-   "address": "Saima Defence Mall, Main Korangi Road"
+   "address": "Saima Defence Mall, Main Korangi Road",
+   "kind": "store"
   },
   {
    "id": "spar-29",
    "store": "spar",
    "name": "Naya Nazimabad",
    "city": "Karachi",
-   "address": "Adjacent to Jama Masjid"
+   "address": "Adjacent to Jama Masjid",
+   "kind": "store"
   },
   {
    "id": "kifayah-50",
@@ -280,6 +309,98 @@
    "name": "Usmania",
    "city": "Karachi",
    "address": ""
+  },
+  {
+   "id": "imtiaz-54934",
+   "store": "imtiaz",
+   "name": "Korangi Warehouse",
+   "city": "Karachi",
+   "address": "Ponam Warehouse, Sector 14, Korangi",
+   "kind": "delivery",
+   "main": true
+  },
+  {
+   "id": "imtiaz-54940",
+   "store": "imtiaz",
+   "name": "Global",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "imtiaz-54943",
+   "store": "imtiaz",
+   "name": "Clifton",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "chaseup-56119",
+   "store": "chaseup",
+   "name": "Johar",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery",
+   "main": true
+  },
+  {
+   "id": "chaseup-56246",
+   "store": "chaseup",
+   "name": "Sea View",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "chaseup-56247",
+   "store": "chaseup",
+   "name": "Nazimabad",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "spar-54346",
+   "store": "spar",
+   "name": "Sharfabad",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery",
+   "main": true
+  },
+  {
+   "id": "spar-55045",
+   "store": "spar",
+   "name": "KDA",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "spar-55121",
+   "store": "spar",
+   "name": "NNZ",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "spar-56242",
+   "store": "spar",
+   "name": "DHA",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery"
+  },
+  {
+   "id": "binhashim-55203",
+   "store": "binhashim",
+   "name": "Gulistan-e-Johar",
+   "city": "Karachi",
+   "address": "",
+   "kind": "delivery",
+   "main": true
   }
  ],
  "price_groups": {
